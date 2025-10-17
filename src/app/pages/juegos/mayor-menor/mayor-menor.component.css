@@ -1,0 +1,348 @@
+/* --- Paleta de Colores de Juego de Cartas --- */
+:root {
+ --color-background: #e0f2f1; /* Fondo de mesa verde claro (similar a un tapete) */
+ --color-table-border: #00796B; /* Borde verde oscuro */
+--color-card-red: #D32F2F; /* Rojo de corazones y diamantes */
+ --color-card-black: #212121; /* Negro de tréboles y picas */
+ --color-card-back: #4CAF50; /* Dorso de la carta (Verde) */
+ --color-title: #004D40; /* Titulo (Verde muy oscuro) */
+ --color-secondary: #555;
+ --color-success: #388E3C;
+ --color-danger: #F44336;
+}
+
+.game-container {
+ max-width: 800px;
+margin: 40px auto;
+padding: 30px;
+ background-color: var(--color-background);
+ border: 5px solid var(--color-table-border);
+ border-radius: 15px;
+ box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+font-family: 'Inter', sans-serif;
+position: relative;
+}
+
+header {
+ margin-bottom: 25px;
+  padding-top: 10px;
+}
+
+.text-title { color: var(--color-title); }
+.text-secondary { color: var(--color-secondary); }
+
+/* --------------------
+   Botón de Regreso a Home (MISMO ESTILO DEL AHORCADO)
+   -------------------- */
+.back-button {
+ position: absolute;
+ top: 15px;
+ left: 15px;
+ padding: 8px 15px;
+ background-color: rgba(255, 255, 255, 0.8);
+ color: var(--color-title);
+ border: 1px solid var(--color-table-border);
+ border-radius: 8px;
+ cursor: pointer;
+ font-weight: 600;
+ transition: background-color 0.2s, color 0.2s;
+ z-index: 20;
+}
+
+.back-button:hover {
+ background-color: var(--color-table-border);
+ color: white;
+}
+
+/* --------------------
+   Información y Reinicio
+   -------------------- */
+.game-info {
+ display: flex;
+justify-content: space-between;
+ align-items: center;
+ margin-bottom: 30px;
+ padding: 0 15px;
+}
+
+.score-display {
+font-size: 1.5rem;
+ font-weight: 500;
+ color: var(--color-card-black);
+}
+
+.score-value {
+ font-weight: 700;
+ color: var(--color-table-border);
+}
+
+.reset-button {
+ padding: 10px 20px;
+ border: none;
+ border-radius: 8px;
+ background-color: var(--color-card-back);
+  color: white;
+ font-weight: bold;
+ cursor: pointer;
+ transition: background-color 0.2s, transform 0.1s;
+}
+
+.reset-button:hover {
+ background-color: var(--color-table-border);
+ transform: translateY(-1px);
+}
+
+/* --------------------
+   Cartas
+   -------------------- */
+.card-area {
+ display: flex;
+ justify-content: center;
+ align-items: center;
+ gap: 20px;
+margin-bottom: 40px;
+ min-height: 200px;
+}
+
+.card {
+ width: 140px;
+ height: 200px;
+ perspective: 1000px; /* Para el flip 3D */
+ transition: transform 0.8s;
+}
+
+.card-inner {
+ position: relative;
+ width: 100%;
+ height: 100%;
+ text-align: center;
+ border-radius: 12px;
+ border: 1px solid #aaa;
+ background-color: #fff;
+ box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+ transition: transform 0.6s, background-color 0.3s;
+ color: var(--color-card-black);
+ transform-style: preserve-3d;
+}
+
+/* Dorso de la carta */
+.card-inner.back {
+ background: linear-gradient(135deg, var(--color-card-back), var(--color-table-border));
+ display: flex;
+ justify-content: center;
+align-items: center;
+ font-size: 2rem;
+ color: white;
+ font-weight: bold;
+}
+
+
+/* Colores de Pinta */
+.card-inner.red-suit {
+     color: var(--color-card-red);
+}
+
+/* Valores y Pintas */
+.card-value {
+position: absolute;
+ font-size: 1.8rem;
+font-weight: 700;
+}
+
+.top-left {
+top: 10px;
+ left: 10px;
+}
+
+.bottom-right {
+ bottom: 10px;
+ right: 10px;
+ transform: rotate(180deg);
+}
+
+.card-suit-center {
+ font-size: 6rem;
+line-height: 1;
+ position: absolute;
+ top: 50%;
+ left: 50%;
+ transform: translate(-50%, -50%);
+}
+
+/* Carta Siguiente - Oculta por defecto */
+.next-card .card-inner {
+ transform: rotateY(180deg); /* Oculto */
+}
+
+/* Carta Siguiente - Revelada */
+.next-card.revealed .card-inner {
+ transform: rotateY(0deg); /* Mostrar */
+}
+
+/* Indicadores de resultado */
+.next-card.correct {
+ border: 3px solid var(--color-success);
+}
+.next-card.incorrect {
+ border: 3px solid var(--color-danger);
+}
+
+
+.indicator {
+ font-size: 1.2rem;
+  font-weight: 600;
+ color: var(--color-table-border);
+}
+
+
+/* --------------------
+   Controles y Mensajes
+   -------------------- */
+.controls {
+ display: flex;
+ justify-content: center;
+ gap: 20px;
+ margin-top: 30px;
+}
+
+.prediction-button {
+ padding: 15px 35px;
+ border: none;
+ border-radius: 10px;
+ font-size: 1.2rem;
+ font-weight: 700;
+ color: white;
+ cursor: pointer;
+ transition: background-color 0.2s, transform 0.1s;
+ box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.prediction-button.greater {
+ background-color: #3F51B5; /* Azul (Mayor) */
+}
+.prediction-button.greater:hover:not([disabled]) {
+ background-color: #303F9F;
+ transform: translateY(-2px);
+}
+
+.prediction-button.lesser {
+ background-color: #FBC02D; /* Amarillo (Menor) */
+ color: var(--color-card-black);
+}
+.prediction-button.lesser:hover:not([disabled]) {
+ background-color: #F9A825;
+ transform: translateY(-2px);
+}
+
+.prediction-button[disabled] {
+ opacity: 0.6;
+cursor: not-allowed;
+}
+
+.game-over-message {
+ text-align: center;
+ padding: 20px;
+ background-color: rgba(255, 255, 255, 0.9);
+ border-radius: 10px;
+}
+.game-over-message h2 {
+ color: var(--color-danger);
+ font-size: 1.8rem;
+ margin-bottom: 5px;
+}
+.score-final {
+ font-weight: bold;
+ color: var(--color-table-border);
+ font-size: 1.2rem;
+}
+
+
+/* --------------------
+   Modal de Confirmación (COPIA DE AHORCADO)
+   -------------------- */
+.modal-overlay {
+ position: fixed;
+ top: 0;
+ left: 0;
+width: 100%;
+ height: 100%;
+ background-color: rgba(0, 0, 0, 0.7); /* Fondo más oscuro */
+ display: flex;
+ justify-content: center;
+ align-items: center;
+ z-index: 999;
+}
+
+.modal-content {
+ background-color: #fff;
+ padding: 30px;
+border-radius: 10px;
+box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
+ max-width: 400px;
+width: 90%;
+ text-align: center;
+}
+
+.modal-content h2 {
+ color: var(--color-card-black);
+}
+
+.modal-button {
+ padding: 10px 20px;
+ border: none;
+ border-radius: 6px;
+ font-weight: bold;
+ cursor: pointer;
+ transition: background-color 0.2s;
+}
+
+.modal-button.cancel {
+ background-color: #e0e0e0;
+color: var(--color-card-black);
+}
+
+.modal-button.cancel:hover {
+ background-color: #cccccc;
+}
+
+.modal-button.confirm {
+ background-color: var(--color-danger);
+ color: white;
+}
+
+.modal-button.confirm:hover {
+background-color: #c62828;
+}
+
+/* --------------------
+   Responsividad
+   -------------------- */
+@media (max-width: 650px) {
+ .game-container {
+ margin: 20px 10px;
+ padding: 15px;
+}
+
+.card-area {
+ flex-direction: column;
+ gap: 15px;
+ }
+
+ .card {
+ width: 120px;
+ height: 170px;
+ }
+ 
+ .card-suit-center {
+ font-size: 5rem;
+ }
+ 
+ .indicator {
+ transform: rotate(90deg);
+ }
+
+.controls {
+flex-direction: column;
+ gap: 10px;
+ }
+}

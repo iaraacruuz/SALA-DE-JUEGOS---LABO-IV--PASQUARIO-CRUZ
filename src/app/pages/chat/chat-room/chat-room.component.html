@@ -1,0 +1,30 @@
+<section class="chat-section">
+    <h3>Chat de prueba</h3>
+    
+    <!-- Contenedor de mensajes -->
+    <div class="message-area">
+        <div *ngFor="let msg of messages" class="message-bubble">
+            <div class="message-header">
+                <strong class="message-user">{{ msg.user }}</strong>
+                <small class="message-time">{{ msg.timestamp | date:'shortTime' }}</small>
+            </div>
+            <p class="message-content">{{ msg.content }}</p>
+        </div>
+    </div>
+
+    <!-- Área de Input de mensaje -->
+    <div class="message-input-area">
+        <input 
+            type="text" 
+            placeholder="Escribe tu mensaje..." 
+            [(ngModel)]="newMessage"
+            class="message-input"
+        />
+        <button 
+            (click)="sendMessage()" 
+            [disabled]="!newMessage.trim()" 
+            class="btn btn-send">
+            Enviar
+        </button>
+    </div>
+</section>

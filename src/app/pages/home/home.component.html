@@ -1,0 +1,113 @@
+<div class="app-layout">
+   <!-- SIDEBAR (Menú Lateral) -->
+   <aside class="sidebar">
+   <div class="user-info">
+   <!-- Icono y Email del Usuario -->
+   <span class="user-icon">
+   <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-user-circle-2">
+   <path d="M18 20a6 6 0 0 0-12 0"/>
+  <circle cx="12" cy="10" r="4"/>
+  <circle cx="12" cy="12" r="10"/>
+ </svg>
+ </span>
+   <p class="user-email">{{ userEmail() }}</p> 
+   </div>
+  
+  <ul class="nav-list">
+   <!-- Elementos de Navegación -->
+  @for (item of navItems; track item.path) {
+   <li class="nav-item">
+   <a
+   [routerLink]="item.path"
+   [ngClass]="{'active': isCurrentRoute(item.path)}"
+   class="nav-link"
+   >
+   <span class="icon">{{ item.icon }}</span>
+   {{ item.label }}
+   </a>
+   </li>
+   }
+  
+   <!-- Botón de Cerrar Sesión -->
+   <li class="nav-item logout-link">
+    <button (click)="logout()" class="nav-link logout-button">
+            <span class="icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-log-out">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                <polyline points="16 17 21 12 16 7"/>
+                <line x1="21" x2="9" y1="12" y2="12"/>
+              </svg>
+            </span>
+            Cerrar sesión
+          </button>
+        </li>
+      </ul>
+    </aside>
+  
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="main-content">
+      <div class="content-header">
+        <h1>Bienvenido</h1>
+        <p>Selecciona un juego o navega a otras secciones usando el menú lateral.</p>
+      </div>
+  
+      <div class="game-cards-container">
+        @for (card of gameCards; track card.path) {
+          <div class="game-card" (click)="navigateToGame(card.path)">
+            <span class="game-icon">{{ card.icon }}</span>
+            <h2 class="game-title">{{ card.title }}</h2>
+            <p class="game-description">{{ card.description}}</p>
+            <span class="card-action">¡Jugar ahora!</span>
+          </div>
+        }
+      </div>
+      
+      
+  
+      <div class="results-section">
+        <div class="content-header small">
+          <h2>Ranking Global (Top 10)</h2>
+          <p>Los mejores puntajes de todos los juegos registrados en Supabase.</p>
+        </div>
+  
+        <div class="table-container">
+          
+    
+          @if (isLoadingResults()) {
+            <p class="loading-message">Cargando resultados...</p>
+          } @else if (leaderboard().length === 0) {
+            <p class="empty-message">Aún no hay resultados. ¡Sé el primero en jugar!</p>
+          } @else {
+            <!-- Tabla de resultados -->
+            <table class="leaderboard-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Usuario</th>
+                  <th>Juego</th>
+                  <th>Puntaje</th>
+                  <th>Fecha</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (result of leaderboard(); track result.id; let i = $index) {
+                  <!-- Resalta la fila si el resultado pertenece al usuario actual -->
+                  <tr [ngClass]="{'highlight-row': result.user_id === userId()}">
+                    <td>{{ i + 1 }}</td>
+                    <td>
+                      
+                      {{ result.user_email ? result.user_email.split('@')[0] : 'Anónimo' }}
+                    </td>
+                    <td>{{ result.game }}</td>
+                    <td class="score-cell">{{ result.score }}</td>
+                    <td>{{ formatDate(result.created_at) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        </div>
+      </div>
+    </main>
+  </div>
+  

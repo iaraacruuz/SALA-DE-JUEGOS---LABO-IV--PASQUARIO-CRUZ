@@ -1,0 +1,219 @@
+/* --- Colores Usados (Basados en la paleta Ionic por defecto) --- */
+/* Primary: #3880ff */
+/* Primary Shade: #3171e0 */
+/* Secondary: #0cd1e8 */
+/* Secondary Shade: #0ac7db */
+/* Tertiary: #5260ff */
+/* Danger: #eb445a */
+/* Danger Contrast: #fff0f3 */
+/* Success: #2dd36f */
+/* Success Contrast: #e6faed */
+/* Medium Gray: #92949c */
+/* Light Gray: #d7d8da */
+/* Background: #f4f5f8 */
+/* Text: #000000 */
+
+/* --- CLASES DE UTILIDAD ESTÁNDAR --- */
+.text-center { text-align: center; }
+.no-margin { margin: 0; }
+.message-margin-top { margin-top: 15px; }
+.register-padding-top { padding-top: 15px; }
+
+/* Contenedor principal para la página */
+.login-page-content {
+    background: #f4f5f8; /* Fondo general de la página */
+    min-height: 100vh;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+/* Centra el contenido vertical y horizontalmente */
+.login-center {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  width: 100%;
+}
+
+/* Estilos del contenedor principal (simula tarjeta) */
+.login-card-custom {
+  max-width: 400px; 
+  width: 100%;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); 
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 20px;
+}
+
+.card-header-custom {
+    padding-bottom: 10px;
+}
+
+/* Título */
+.card-header-custom h2 {
+  font-weight: 700;
+  color: #3880ff; /* Primary */
+  margin-top: 0;
+  margin-bottom: 15px;
+}
+
+/* --- ESTILOS DE INPUTS HTML ESTÁNDAR --- */
+
+.input-group {
+    margin-bottom: 20px;
+    position: relative;
+}
+
+.input-group label {
+    display: block;
+    font-size: 0.8rem;
+    color: #92949c; /* Medium Gray */
+    margin-bottom: 4px;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 10px 0;
+    border: none;
+    border-bottom: 1px solid #d7d8da; /* Light Gray */
+    font-size: 1rem;
+    color: #000000;
+    background: transparent;
+}
+
+.input-group input:focus {
+    outline: none;
+    border-bottom: 2px solid #3880ff; /* Primary */
+}
+
+/* Mensajes de error de validación */
+.validation-error {
+  color: #eb445a; /* Danger */
+  font-size: 0.75rem;
+  padding-left: 2px;
+  margin-top: -15px; 
+  margin-bottom: 15px;
+}
+
+/* --- ESTILOS DE BOTONES HTML ESTÁNDAR --- */
+
+.btn {
+  display: block;
+  width: 100%;
+  padding: 12px 15px;
+  margin: 10px 0;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, opacity 0.2s;
+  text-align: center;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Botón Primario */
+.btn-primary {
+  background: #3880ff; /* Primary */
+  color: #ffffff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #3171e0; /* Primary Shade */
+}
+
+/* Botón Secundario (Clear) */
+.btn-secondary-clear {
+  background: transparent;
+  color: #92949c; /* Medium Gray */
+  border: 1px solid #d7d8da; /* Light Gray */
+}
+
+.btn-secondary-clear:hover:not(:disabled) {
+  background: #f0f0f0;
+}
+
+.button-group-standard {
+    margin-bottom: 15px;
+    margin-top: 15px;
+}
+
+/* Acceso Rápido */
+.quick-login-section {
+  border-top: 1px solid #d7d8da; /* Light Gray */
+  padding-top: 15px;
+  margin-top: 15px;
+}
+
+.quick-login-title {
+    color: #92949c; /* Medium Gray */
+    font-size: 0.9rem;
+    margin-bottom: 10px;
+}
+
+.quick-login-buttons {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.btn-quick-login {
+  width: 50%;
+  margin: 0;
+  padding: 8px 10px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  background: #0cd1e8; /* Secondary */
+  color: #ffffff;
+}
+
+.btn-quick-login:hover:not(:disabled) {
+    background: #0ac7db; /* Secondary Shade */
+}
+
+/* Botón Hint de Registro (Clear) */
+.register-hint {
+    padding-top: 10px;
+}
+
+.register-hint p {
+  color: #92949c; /* Medium Gray */
+  font-size: 0.9rem;
+  margin-top: 0;
+}
+
+.btn-tertiary-clear {
+  display: inline-block;
+  width: auto;
+  margin: 5px 0;
+  padding: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: none;
+  border: none;
+  color: #5260ff; /* Tertiary */
+}
+
+/* --- Estilos de Mensajes de Estado --- */
+
+.error-message {
+  color: #eb445a; /* Danger */
+  font-weight: 500;
+  padding: 10px;
+  border: 1px solid #ff576f; /* Danger Tint */
+  background: #fff0f3; /* Danger Contrast */
+  border-radius: 6px;
+}
+
+.success-message {
+  color: #2dd36f; /* Success */
+  font-weight: 500;
+  padding: 10px;
+  border: 1px solid #42df84; /* Success Tint */
+  background: #e6faed; /* Success Contrast */
+  border-radius: 6px;
+}

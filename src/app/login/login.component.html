@@ -1,0 +1,82 @@
+<div class="login-page-content">
+  <div class="login-center">
+    <div class="login-card-custom">
+      
+      <div class="card-header-custom">
+        <h2 class="text-center">Iniciar Sesión</h2>
+      </div>
+
+      <div class="card-content-custom">
+        <form #loginForm="ngForm" (ngSubmit)="login()" novalidate>
+          
+          <div class="input-group">
+            <label for="email">Correo electrónico</label>
+            <input
+              id="email"
+              type="email"
+              name="email"
+              required
+              email
+              placeholder="nombre@ejemplo.com"
+              [(ngModel)]="email"
+              #emailInput="ngModel"
+            >
+          </div>
+          <div class="validation-error" *ngIf="emailInput.invalid && emailInput.touched">
+            <small *ngIf="emailInput.errors?.['required']">El correo es obligatorio.</small>
+            <small *ngIf="emailInput.errors?.['email']">Formato de correo inválido.</small>
+          </div>
+
+          <div class="input-group">
+            <label for="password">Contraseña</label>
+            <input
+              id="password"
+              type="password"
+              name="password"
+              required
+              minlength="6"
+              placeholder="Mínimo 6 caracteres"
+              [(ngModel)]="password"
+              #passwordInput="ngModel"
+            >
+          </div>
+          <div class="validation-error" *ngIf="passwordInput.invalid && passwordInput.touched">
+            <small *ngIf="passwordInput.errors?.['required']">La contraseña es obligatoria.</small>
+            <small *ngIf="passwordInput.errors?.['minlength']">Debe tener al menos 6 caracteres.</small>
+          </div>
+
+          <div class="button-group-standard">
+            <button class="btn btn-primary" type="submit" [disabled]="loginForm.invalid">
+              Entrar
+            </button>
+            <button class="btn btn-secondary-clear" type="button" (click)="goRegister()">
+              Registrarse
+            </button>
+          </div>
+        </form>
+
+        <div class="quick-login-section">
+          <p class="text-center quick-login-title">**Acceso Rápido**</p>
+          <div class="quick-login-buttons">
+            <button class="btn btn-quick-login" type="button" (click)="quickLogin('test1@mail.com','123456')">
+              Usuario 1
+            </button>
+            <button class="btn btn-quick-login" type="button" (click)="quickLogin('test2@mail.com','123456')">
+              Usuario 2
+            </button>
+          </div>
+        </div>
+
+        <p *ngIf="error" class="error-message text-center message-margin-top">{{ error }}</p>
+        <p *ngIf="success" class="success-message text-center message-margin-top">{{ success }}</p>
+
+        <div class="register-hint text-center register-padding-top">
+          <p class="no-margin">¿No tenés una cuenta?</p>
+          <button class="btn btn-tertiary-clear" type="button" (click)="goRegister()">
+            **¡Registrate acá!**
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

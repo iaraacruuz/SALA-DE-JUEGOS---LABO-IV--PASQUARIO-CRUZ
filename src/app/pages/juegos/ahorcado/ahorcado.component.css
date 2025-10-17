@@ -1,0 +1,302 @@
+/* Colores y Variables (usando la paleta Verde Manzana) */
+:root {
+--color-primary-light: #C5E1A5; /* Verde muy claro */ --color-primary: #8BC34A; /* Verde Manzana */
+--color-primary-dark: #689F38; /* Verde Oscuro */
+--color-success: #4CAF50; /* Verde Éxito */
+--color-danger: #F44336;  /* Rojo Peligro */
+--color-text: #333333; /* Texto general */
+--color-secondary-text: #666666; /* Texto secundario */
+}
+
+.ahorcado-container {
+     max-width: 900px;
+margin: 40px auto;
+padding: 30px;
+background-color: #ffffff;
+border-radius: 12px;
+box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+font-family: 'Inter', sans-serif;
+ position: relative; /* Para posicionar el botón de regreso */
+}
+
+/* --------------------
+   Botón de Regreso a Home
+   -------------------- */
+.back-button {
+position: absolute;
+top: 15px;
+left: 15px;
+padding: 8px 15px;
+background-color: var(--color-primary-light);
+ color: var(--color-primary-dark);
+border: 1px solid var(--color-primary);
+ border-radius: 8px;
+cursor: pointer;
+font-weight: 600;
+transition: background-color 0.2s;
+z-index: 20;
+}
+
+.back-button:hover {
+background-color: var(--color-primary);
+ color: white;
+}
+
+header {
+margin-bottom: 30px;
+text-align: center;
+padding-top: 30px; /* Espacio para el botón de regreso */
+}
+
+.text-primary-dark {
+     color: var(--color-primary-dark);
+}
+
+.text-secondary-text {
+ color: var(--color-secondary-text);
+}
+
+/* --------------------
+   Área de Juego y Dibujo
+   -------------------- */
+
+.game-area {
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ gap: 20px;
+ margin-bottom: 40px;
+position: relative;
+}
+
+.hangman-display {
+width: 250px;
+ height: 250px;
+ border: 1px solid var(--color-primary-light);
+ border-radius: 8px;
+ padding: 10px;
+}
+
+.hangman-svg {
+    width: 100%;
+ height: 100%;
+stroke: var(--color-text);
+stroke-width: 2;
+ fill: none;
+}
+
+/* Estilos de las partes del cuerpo (para que sean visibles) */
+.hangman-svg circle, .hangman-svg line:nth-child(5), .hangman-svg line:nth-child(6), 
+.hangman-svg line:nth-child(7), .hangman-svg line:nth-child(8), .hangman-svg line:nth-child(9) {
+fill: var(--color-primary-dark);
+stroke: var(--color-primary-dark);
+}
+.hangman-svg circle { fill: #fff; }
+
+
+/* --------------------
+   Palabra y Mensaje
+   -------------------- */
+
+.word-info {
+ text-align: center;
+ width: 100%;
+ margin-top: 20px;
+}
+
+.word-display {
+font-size: 3rem; font-weight: 700;
+ letter-spacing: 15px; 
+ margin-bottom: 10px;
+color: var(--color-primary-dark);
+text-align: center;
+user-select: none;
+}
+
+.error-letters {
+ color: var(--color-danger);
+  font-weight: 600;
+}
+
+/* Mensaje de Fin de Juego (Overlay) */
+.game-message {
+ position: absolute;
+top: 50%;
+ left: 50%;
+ transform: translate(-50%, -50%);
+ z-index: 10;
+ padding: 30px;
+ border-radius: 10px;
+ text-align: center;
+ box-shadow: 0 0 30px rgba(0, 0, 0, 0.3);
+ backdrop-filter: blur(5px);
+ border: 2px solid;
+}
+
+.game-message.win {
+ background-color: rgba(76, 175, 80, 0.9);
+ border-color: var(--color-success);
+ color: white;
+}
+
+.game-message.lose {
+ background-color: rgba(244, 67, 54, 0.9);
+ border-color: var(--color-danger);
+ color: white;
+}
+
+.retry-button {
+ margin-top: 15px;
+padding: 10px 20px;
+border: none;
+ border-radius: 8px;
+ background-color: white;
+ color: var(--color-primary-dark);
+ font-weight: bold;
+ cursor: pointer;
+ transition: background-color 0.2s, transform 0.1s;
+ box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+.retry-button:hover {
+ background-color: #f0f0f0;
+ transform: translateY(-1px);
+}
+
+
+/* --------------------
+   Teclado Interactivo
+   -------------------- */
+
+.keyboard {
+ display: flex;
+ flex-wrap: wrap;
+ justify-content: center;
+ gap: 8px;
+ margin-top: 30px;
+}
+
+.letter-button {
+ width: 45px;
+ height: 45px;
+ font-size: 1.1rem;
+ font-weight: bold;
+ color: var(--color-text);
+ background-color: var(--color-primary-light);
+ border: 2px solid var(--color-primary-dark);
+ border-radius: 6px;
+ cursor: pointer;
+ transition: background-color 0.2s, transform 0.1s, opacity 0.2s;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+}
+
+/* Estado normal (no usado) */
+.letter-button:not([disabled]):hover {
+ background-color: var(--color-primary);
+ color: white;
+ transform: scale(1.05);
+}
+
+/* Letra correcta (Adivinada) */
+.letter-button.correct {
+ background-color: var(--color-success);
+ color: white;
+ border-color: var(--color-success);
+ cursor: default;
+}
+
+/* Letra incorrecta (Errada) */
+.letter-button.incorrect {
+ background-color: var(--color-danger);
+ color: white;
+ border-color: var(--color-danger);
+ cursor: default;
+}
+
+/* Botón deshabilitado */
+.letter-button[disabled] {
+ opacity: 0.5;
+ cursor: not-allowed;
+ box-shadow: none;
+}
+
+/* --------------------
+   Modal de Confirmación
+   -------------------- */
+.modal-overlay {
+ position: fixed;
+ top: 0;
+ left: 0;
+ width: 100%;
+ height: 100%;
+ background-color: rgba(0, 0, 0, 0.6);
+ display: flex;
+ justify-content: center;
+ align-items: center;
+ z-index: 30;
+}
+
+.modal-content {
+ background-color: white;
+ padding: 30px;
+ border-radius: 10px;
+ box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+ max-width: 400px;
+ width: 90%;
+}
+
+.modal-button {
+ padding: 10px 20px;
+ border: none;
+ border-radius: 6px;
+ font-weight: bold;
+ cursor: pointer;
+ transition: background-color 0.2s;
+}
+
+.modal-button.cancel {
+ background-color: #e0e0e0;
+ color: var(--color-text);
+}
+
+.modal-button.cancel:hover {
+ background-color: #cccccc;
+}
+
+.modal-button.confirm {
+background-color: var(--color-danger);
+ color: white;
+}
+
+.modal-button.confirm:hover {
+ background-color: #d32f2f;
+}
+
+
+/* --------------------
+   Responsividad
+   -------------------- */
+@media (max-width: 600px) {
+ .ahorcado-container {
+ margin: 20px 10px;
+ padding: 15px;
+ }
+
+ .word-display {
+ font-size: 2rem;
+ letter-spacing: 10px;
+ }
+
+ .letter-button {
+ width: 35px;
+ height: 35px;
+ font-size: 1rem;
+ }
+
+.back-button {
+ font-size: 0.8rem;
+ padding: 6px 10px;
+ }
+}

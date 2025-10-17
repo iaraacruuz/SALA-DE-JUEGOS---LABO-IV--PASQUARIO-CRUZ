@@ -1,0 +1,88 @@
+<div class="p-4 sm:p-8 bg-gray-50 min-h-screen flex flex-col items-center justify-center font-sans">
+  <div class="w-full max-w-lg bg-white rounded-3xl shadow-2xl p-6 sm:p-8 transition-all duration-300">
+    
+    <h1 class="text-4xl font-extrabold text-center mb-6 text-indigo-700">
+      Calculadora Rápida
+    </h1>
+    
+    <!-- Puntuación y Tiempo -->
+    <div class="flex justify-between items-center mb-6 text-lg font-semibold border-b pb-4">
+      <div class="text-green-600">
+        Puntuación: <span class="text-2xl font-bold">{{ score() }}</span>
+      </div>
+      <div class="text-red-600">
+        Tiempo: <span class="text-2xl font-bold">{{ timer() }}s</span>
+      </div>
+    </div>
+    
+    <!-- Pantalla de Juego Activo -->
+    @if (isGameActive()) {
+      <div class="text-center mb-6">
+        <p class="text-6xl font-black text-gray-800 mb-6 transition-transform duration-200 transform scale-100">
+          {{ currentOperation().expression }}
+        </p>
+        
+        <input 
+          #answerInput
+          type="number"
+          [(ngModel)]="userAnswer"
+          (keyup.enter)="checkAnswer()"
+          [disabled]="!isGameActive()"
+          placeholder="Tu Respuesta..."
+          class="w-full text-center text-3xl p-4 border-4 rounded-xl shadow-inner focus:border-indigo-500 focus:ring-indigo-500 transition duration-150"
+          [class.border-red-500]="!!message()"
+          [class.border-gray-300]="!message()"
+        >
+
+        <!-- Mensajes de Feedback -->
+        @if (message()) {
+          <p 
+            class="mt-3 text-xl font-bold p-2 rounded-lg transition-opacity duration-500"
+            [class.text-red-600]="message() === '¡Incorrecto!'"
+            [class.text-green-600]="message() === '¡Correcto!'"
+          >
+            {{ message() }}
+          </p>
+        }
+      </div>
+
+      <!-- Botón de Respuesta -->
+      <button 
+        (click)="checkAnswer()"
+        [disabled]="!isGameActive() || userAnswer === null"
+        class="w-full py-4 text-2xl font-bold text-white bg-indigo-600 rounded-xl shadow-lg hover:bg-indigo-700 disabled:bg-indigo-300 transition duration-150 transform hover:scale-[1.01]"
+      >
+        Responder
+      </button>
+
+    } @else {
+      <!-- Pantalla de Inicio / Fin del Juego -->
+      <div class="text-center py-10">
+        @if (score() > 0) {
+          <p class="text-3xl font-semibold text-gray-700 mb-4">
+            ¡Tiempo agotado!
+          </p>
+          <p class="text-6xl font-extrabold text-indigo-600 mb-8 animate-bounce">
+            Tu Puntuación: {{ score() }}
+          </p>
+          <button 
+            (click)="startGame()"
+            class="px-8 py-4 text-xl font-bold text-white bg-green-500 rounded-xl shadow-xl hover:bg-green-600 transition duration-150 transform hover:scale-105"
+          >
+            ¡Jugar de Nuevo!
+          </button>
+        } @else {
+          <p class="text-xl font-medium text-gray-600 mb-8">
+            Resuelve la mayor cantidad de operaciones en 60 segundos.
+          </p>
+          <button 
+            (click)="startGame()"
+            class="px-8 py-4 text-xl font-bold text-white bg-indigo-600 rounded-xl shadow-xl hover:bg-indigo-700 transition duration-150 transform hover:scale-105"
+          >
+            ¡Empezar Juego!
+          </button>
+        }
+      </div>
+    }
+  </div>
+</div>

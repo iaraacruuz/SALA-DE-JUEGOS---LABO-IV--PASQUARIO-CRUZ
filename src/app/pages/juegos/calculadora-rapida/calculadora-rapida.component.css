@@ -1,0 +1,14 @@
+/* Estilos base para el input de respuesta */
+input[type=number]::-webkit-inner-spin-button, 
+input[type=number]::-webkit-outer-spin-button { 
+    /* Oculta las flechas de incremento/decremento en Chrome/Safari/Opera */
+    -webkit-appearance: none;
+    margin: 0;
+}
+input[type=number] {
+    /* Oculta las flechas de incremento/decremento en Firefox */
+    -moz-appearance: textfield;
+    
+    /* Propiedad estándar para compatibilidad (resuelve la advertencia) */
+    appearance: none;
+}

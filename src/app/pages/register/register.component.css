@@ -1,0 +1,141 @@
+/* --- CLASES DE UTILIDAD ESTÁNDAR --- */
+.text-center { text-align: center; }
+
+/* Contenedor principal para simular la vista completa */
+.register-container-full {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    /* Fondo degradado */
+    background: linear-gradient(135deg, #d4fc79, #96e6a1); 
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+/* Estilos de la tarjeta de registro */
+.register-card {
+    background: #ffffff;
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+    width: 100%;
+    max-width: 400px;
+    text-align: center;
+}
+
+.register-card h2 {
+    margin-bottom: 25px;
+    color: #333333;
+    font-size: 1.8rem;
+    font-weight: 700;
+}
+
+/* --- Estilos de Inputs --- */
+
+.input-group {
+    text-align: left;
+    margin-bottom: 20px;
+}
+
+.input-group label {
+    display: block;
+    font-size: 0.9rem;
+    color: #555555;
+    margin-bottom: 4px;
+    font-weight: 500;
+}
+
+.register-card input {
+    width: 100%;
+    padding: 12px 14px;
+    margin: 0;
+    border-radius: 8px;
+    border: 1px solid #cccccc;
+    outline: none;
+    font-size: 1rem;
+    box-sizing: border-box;
+}
+
+.register-card input:focus {
+    border-color: #96e6a1;
+    box-shadow: 0 0 5px rgba(150,230,161,0.5);
+}
+
+/* Mensajes de validación bajo los inputs */
+.validation-error {
+    text-align: left;
+    color: #eb445a; /* Danger Red */
+    font-size: 0.75rem;
+    margin-top: -15px;
+    margin-bottom: 15px;
+}
+
+/* --- Estilos de Botones --- */
+
+.button-group-register {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.btn {
+    border: none;
+    padding: 12px;
+    width: 100%;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    transition: 0.3s;
+    text-align: center;
+}
+
+.btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Botón Primario (Crear cuenta) */
+.btn-primary {
+    background: #58cc71; /* Green */
+    color: #ffffff;
+}
+
+.btn-primary:hover:not(:disabled) {
+    background: #45a85a; /* Darker Green */
+}
+
+/* Botón Secundario (Volver - Outline) */
+.btn-secondary-outline {
+    background: transparent;
+    color: #58cc71; /* Green text */
+    border: 2px solid #58cc71;
+    padding: 10px;
+}
+
+.btn-secondary-outline:hover {
+    background: #f0fdf4; /* Lightest Green background on hover */
+    color: #45a85a;
+}
+
+/* --- Mensajes de Estado --- */
+.message-status {
+    padding: 10px;
+    margin-top: 15px;
+    border-radius: 6px;
+    font-weight: 500;
+}
+
+.error-message {
+    color: #a00018; /* Dark Red text */
+    background: #fff0f3; /* Light Pink background */
+    border: 1px solid #ff576f; /* Light Red border */
+}
+
+.success-message {
+    color: #176d41; /* Dark Green text */
+    background: #e6faed; /* Light Green background */
+    border: 1px solid #42df84; /* Light Green border */
+}

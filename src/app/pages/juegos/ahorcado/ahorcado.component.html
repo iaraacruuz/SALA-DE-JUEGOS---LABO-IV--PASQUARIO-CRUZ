@@ -1,0 +1,111 @@
+<div class="ahorcado-container">
+    <!-- Botón para volver que activa el modal de confirmación -->
+    <button (click)="mostrarConfirmacion()" class="back-button">
+        <span class="icon">⬅️</span> Volver a Home
+    </button>
+
+    <header>
+        <h1 class="text-3xl font-bold text-center text-primary-dark">El Ahorcado de Angular</h1>
+        <p class="text-center text-secondary-text">Intenta adivinar la palabra secreta antes de quedarte sin intentos (Máx: {{ intentosMaximos }}).</p>
+    </header>
+
+    <!-- Área del Mensaje y Ahorcado SVG -->
+    <section class="game-area">
+        <!-- Mensaje de Estado del Juego (Ganar/Perder) -->
+        @if (juegoTerminado()) {
+            <div 
+                class="game-message" 
+                [ngClass]="{'win': haGanado(), 'lose': !haGanado()}"
+            >
+                <p class="text-xl font-bold">{{ mensajeJuego() }}</p>
+                <button (click)="iniciarJuego()" class="retry-button">
+                    <span class="icon">🔄</span> Jugar de Nuevo
+                </button>
+            </div>
+        }
+
+        <!-- Dibujo del Ahorcado (Usando intentosFallidos) -->
+        <div class="hangman-display">
+            <!-- Base y estructura -->
+            <svg viewBox="0 0 100 100" class="hangman-svg">
+                <!-- Horca -->
+                <line x1="10" y1="90" x2="90" y2="90" /> <!-- Base -->
+                <line x1="20" y1="90" x2="20" y2="10" /> <!-- Poste vertical -->
+                <line x1="20" y1="10" x2="60" y2="10" /> <!-- Brazo horizontal -->
+                <line x1="60" y1="10" x2="60" y2="20" /> <!-- Cuerda -->
+
+                <!-- Cuerpo del Ahorcado (Se dibuja basado en intentos) -->
+                <!-- Cabeza (Intento 1) -->
+                @if (intentosFallidos() > 0) {
+                    <circle cx="60" cy="30" r="10" />
+                }
+                <!-- Cuerpo (Intento 2) -->
+                @if (intentosFallidos() > 1) {
+                    <line x1="60" y1="40" x2="60" y2="60" />
+                }
+                <!-- Brazo izquierdo (Intento 3) -->
+                @if (intentosFallidos() > 2) {
+                    <line x1="60" y1="45" x2="50" y2="55" />
+                }
+                <!-- Brazo derecho (Intento 4) -->
+                @if (intentosFallidos() > 3) {
+                    <line x1="60" y1="45" x2="70" y2="55" />
+                }
+                <!-- Pierna izquierda (Intento 5) -->
+                @if (intentosFallidos() > 4) {
+                    <line x1="60" y1="60" x2="50" y2="75" />
+                }
+                <!-- Pierna derecha (Intento 6) -->
+                @if (intentosFallidos() > 5) {
+                    <line x1="60" y1="60" x2="70" y2="75" />
+                }
+            </svg>
+        </div>
+
+        <!-- Palabras y Letras Erradas -->
+        <div class="word-info">
+            <div class="word-display">{{ palabraActual() }}</div>
+            <p class="mt-4 text-lg">
+                Intentos Fallidos: 
+                <span class="error-letters">{{ letrasErradas().size }} / {{ intentosMaximos }}</span>
+            </p>
+            @if (letrasErradas().size > 0) {
+                <!-- CORRECCIÓN: Usamos el nuevo getter del componente -->
+                <p class="text-sm error-letters">Letras usadas erróneamente: {{ letrasErradasDisplay }}</p>
+            }
+        </div>
+    </section>
+
+    <!-- Teclado de Botones (Solo ingreso por clic, no por teclado físico) -->
+    <section class="keyboard">
+        <!-- Usamos @for para iterar sobre el abecedario A-Z -->
+        @for (letra of abecedario; track letra) {
+            <button 
+                (click)="adivinarLetra(letra)"
+                [disabled]="esLetraUsada(letra) || juegoTerminado()"
+                [ngClass]="{
+                    'correct': letrasAdivinadas().has(letra),
+                    'incorrect': letrasErradas().has(letra),
+                    'disabled': esLetraUsada(letra) || juegoTerminado()
+                }"
+                class="letter-button"
+            >
+                {{ letra }}
+            </button>
+        }
+    </section>
+</div>
+
+<!-- Modal de Confirmación de Salida (Se muestra si mostrarConfirmacionSalir() es true) -->
+@if (mostrarConfirmacionSalir()) {
+    <div class="modal-overlay">
+        <div class="modal-content">
+            <h2 class="text-xl font-bold mb-4">¿Seguro que quieres salir?</h2>
+            <p class="mb-6 text-secondary-text">Perderás tu progreso actual en el juego.</p>
+            <div class="flex justify-end gap-3">
+                <button (click)="ocultarConfirmacion()" class="modal-button cancel">Cancelar</button>
+                <button (click)="confirmarSalida()" class="modal-button confirm">Sí, Salir</button>
+            </div>
+        </div>
+    </div>
+}
