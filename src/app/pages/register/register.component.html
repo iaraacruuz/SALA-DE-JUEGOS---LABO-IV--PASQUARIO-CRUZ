@@ -1,63 +1,63 @@
 <div class="register-container-full">
-  <div class="register-card">
-    <h2>Registro</h2>
+ <div class="register-card">
+  <h2>Registro</h2>
 
-    <form #registerForm="ngForm">
-      <div class="input-group">
-        <label for="email">Correo electrónico</label>
-        <input 
-          id="email"
-          name="email"
-          [(ngModel)]="email" 
-          placeholder="nombre@ejemplo.com" 
-          type="email" 
-          required 
-          email
-          #emailInput="ngModel"
-          [disabled]="isLoading"
-        />
-      </div>
-      <div class="validation-error" *ngIf="emailInput.invalid && emailInput.touched">
-        <small *ngIf="emailInput.errors?.['required']">El correo es obligatorio.</small>
-        <small *ngIf="emailInput.errors?.['email']">Formato de correo inválido.</small>
-      </div>
+  <form #registerForm="ngForm">
+   <div class="input-group">
+    <label for="email">Correo electrónico</label>
+    <input 
+     id="email"
+     name="email"
+     [(ngModel)]="email" 
+     placeholder="nombre@ejemplo.com" 
+     type="email" 
+     required 
+     email
+     #emailInput="ngModel"
+     [disabled]="isLoading"
+    />
+   </div>
+   <div class="validation-error" *ngIf="emailInput.invalid && emailInput.touched">
+    <small *ngIf="emailInput.errors?.['required']">El correo es obligatorio.</small>
+    <small *ngIf="emailInput.errors?.['email']">Formato de correo inválido.</small>
+   </div>
 
-      <div class="input-group">
-        <label for="password">Contraseña</label>
-        <input 
-          id="password"
-          name="password"
-          [(ngModel)]="password" 
-          placeholder="Mínimo 6 caracteres" 
-          type="password" 
-          required 
-          minlength="6"
-          #passwordInput="ngModel"
-          [disabled]="isLoading"
-        />
-      </div>
-      <div class="validation-error" *ngIf="passwordInput.invalid && passwordInput.touched">
-        <small *ngIf="passwordInput.errors?.['required']">La contraseña es obligatoria.</small>
-        <small *ngIf="passwordInput.errors?.['minlength']">Debe tener al menos 6 caracteres.</small>
-      </div>
-      
-      <div class="button-group-register">
-        <button 
-            (click)="register()" 
-            class="btn btn-primary" 
-            [disabled]="registerForm.invalid || isLoading">
-          {{ isLoading ? 'Creando...' : 'Crear cuenta' }}
-        </button>
-        <button 
-            (click)="goLogin()" 
-            class="btn btn-secondary-outline"
+   <div class="input-group">
+    <label for="password">Contraseña</label>
+    <input 
+     id="password"
+     name="password"
+     [(ngModel)]="password" 
+     placeholder="Mínimo 6 caracteres" 
+     type="password" 
+     required 
+     minlength="6"
+     #passwordInput="ngModel"
+     [disabled]="isLoading"
+    />
+   </div>
+   <div class="validation-error" *ngIf="passwordInput.invalid && passwordInput.touched">
+    <small *ngIf="passwordInput.errors?.['required']">La contraseña es obligatoria.</small>
+    <small *ngIf="passwordInput.errors?.['minlength']">Debe tener al menos 6 caracteres.</small>
+   </div>
+   
+   <div class="button-group-register">
+    <button 
+      (click)="register()" 
+      class="btn btn-primary" 
+      [disabled]="registerForm.invalid || isLoading">
+     {{ isLoading ? 'Creando...' : 'Crear cuenta' }}
+    </button>
+    <button 
+      (click)="goLogin()" 
+      class="btn btn-secondary-outline"
             [disabled]="isLoading">
-          Volver al Login
-        </button>
-      </div>
-    </form>
+     Volver al Login
+    </button>
+   </div>
+  </form>
 
-    <p *ngIf="error" class="message-status error-message">{{ error }}</p>
-    <p *ngIf="success" class="message-status success-message">{{ success }}</p>
-  </div>
+  <p *ngIf="error" class="message-status error-message">{{ error }}</p>
+  <p *ngIf="success" class="message-status success-message">{{ success }}</p>
+ </div>
 </div>

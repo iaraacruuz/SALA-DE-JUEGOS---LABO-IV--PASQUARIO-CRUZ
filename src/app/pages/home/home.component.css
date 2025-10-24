@@ -1,312 +1,196 @@
-
+/* Estilo del fondo degradado para toda la vista */
 :host {
-    display: block; 
-    height: 100vh;
-    }
-    
-    .app-layout {
-    display: grid;
-    grid-template-columns: 280px 1fr; 
-    min-height: 100vh; 
-    background-color: #f8fafc; 
-    }
-    
-  
-    .sidebar {
-    background-color: #ffffff; 
-    border-right: 1px solid #e2e8f0; 
-    padding: 1.5rem 0.5rem 1.5rem 1.5rem;
-    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-     
-     overflow-y: auto; 
-     @media (max-width: 1024px) {
-    grid-template-columns: 1fr; 
-     }
-    }
-    
-    .user-info {
     display: flex;
-    align-items: center;
-    padding: 0.5rem 0.5rem 1.5rem 0.5rem;
-    border-bottom: 1px solid #e2e8f0;
-    margin-bottom: 1rem;
-    }
-    
-    .user-icon {
-    color: #6366f1; /* Indigo */
-    margin-right: 0.75rem;
-    }
-    
-    .user-email {
-    font-weight: 600;
-    color: #1e293b; 
-    font-size: 0.875rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    }
-    
-    .nav-list {
+    min-height: 100vh;
+    /* Fondo que coincide con las imágenes */
+    background: linear-gradient(135deg, #89cff0 0%, #4682b4 100%);
+}
+
+/* 1. Estructura de la Página (Layout) */
+.home-layout {
+    display: flex;
+    width: 100%;
+    min-height: 100vh;
+}
+
+/* Barra Lateral (Sidebar) */
+.sidebar-nav {
+    width: 250px;
+    background: rgba(0, 0, 0, 0.2);
+    padding: 20px;
+    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.5);
+    display: flex;
+    flex-direction: column;
+    color: #fff;
+    position: sticky;
+    top: 0;
+    height: 100vh; 
+}
+
+/* Información del Usuario en el Sidebar */
+.sidebar-user-info {
+    font-weight: bold;
+    font-size: 1.2em;
+    padding-bottom: 15px;
+    margin-bottom: 20px;
+    color: #fff;
+}
+
+/* Estilos de Navegación */
+.nav-list {
+    flex-grow: 1; 
     list-style: none;
     padding: 0;
     margin: 0;
-    }
-    
-    .nav-item {
-    margin-bottom: 0.5rem;
-    }
-    
-    .nav-link {
-     display: flex;
-     align-items: center;
-     padding: 0.75rem 1rem;
-    border-radius: 0.5rem;
-     text-decoration: none;
-     color: #475569; 
-     font-weight: 500;
-     transition: background-color 0.2s, color 0.2s;
-     cursor: pointer; 
-    }
-    
-    .nav-link:hover {
-    background-color: #f1f5f9; /* Slate-100 */
-     color: #1e293b; /* Slate-800 */
-    }
-    
-    .nav-link.active {
-     background-color: #6366f1; /* Indigo-500 */
-     color: white;
-    box-shadow: 0 4px 6px -1px rgba(99, 102, 241, 0.5);
-    }
-    
-    .nav-link.active .icon {
-     color: white;
-    }
-    
-    .icon {
-     font-size: 1.25rem;
-     margin-right: 0.75rem;
-    }
-    
-    .logout-link {
-     margin-top: 2rem;
-    }
-    
-    .logout-button {
-     background-color: transparent;
-     border: none;
-     width: 100%;
-     text-align: left;
-    }
-    
-    /* ------------------------------------------- */
-    /* MAIN CONTENT STYLES */
-    /* ------------------------------------------- */
-    .main-content {
-     padding: 3rem 4rem;
-     overflow-y: auto; /* Permite scroll solo en el contenido principal */
-    }
-    
-    .content-header {
-     margin-bottom: 2rem;
-     padding-bottom: 0.5rem;
-     border-bottom: 1px solid #e2e8f0;
-    }
-    
-    .content-header h1 {
-     font-size: 2.25rem;
-    font-weight: 700;
-     color: #1e293b;
-     margin-bottom: 0.5rem;
-    }
-    
-    .content-header p {
-     color: #64748b;
-    }
-    
-    .content-header.small {
-    border-bottom: none;
-     margin-bottom: 1.5rem;
-    }
-    
-    .content-header.small h2 {
-     font-size: 1.5rem;
-     font-weight: 600;
-     color: #1e293b;
-    }
-    
+}
 
-    .game-cards-container {
-     display: grid;
-     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-     gap: 1.5rem;
-     margin-bottom: 3rem;
-    }
-    
-    .game-card {
-     background-color: white;
-    padding: 1.5rem;
-     border-radius: 1rem;
-     box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
-     transition: transform 0.3s, box-shadow 0.3s;
-     cursor: pointer;
-     display: flex;
-     flex-direction: column;
-    justify-content: space-between;
-     border-left: 5px solid #6366f1; 
-    }
-    
-    .game-card:hover {
+.nav-item {
+    display: flex;
+    align-items: center;
+    padding: 10px 15px;
+    margin-bottom: 5px;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 5px;
+    transition: background-color 0.2s;
+    font-size: 1.1em;
+}
 
-     box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.3), 0 4px 6px -2px rgba(99, 102, 241, 0.1);
-     transform: translateY(-5px);
-    }
+.nav-item:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Clase activa para el ítem de navegación actual */
+.active-nav-item {
+    background-color: #3f51b5; 
+    font-weight: bold;
+}
+
+.nav-icon {
+    font-size: 1.3em;
+    margin-right: 15px;
+}
+
+/* Botón de Cerrar Sesión (Salir) */
+.btn-logout {
+    background-color: #5bc0de;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background-color 0.3s ease;
+    margin-top: 20px; 
+}
+
+.btn-logout:hover {
+    background-color: #31b0d5;
+}
+
+
+/* 2. Contenido Principal (Main Content) */
+.main-content {
+    flex-grow: 1;
+    padding: 40px;
+}
+
+.section-title {
+    color: #fff;
+    font-size: 2.2em;
+    margin-top: 0; 
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    color: #eee;
+    font-size: 1.2em;
+    margin-bottom: 30px;
+}
+
+/* --- Estilos de Tarjetas de Juego (game-cards-container) --- */
+.game-cards-container {
+    display: flex;
+    gap: 20px; 
+    flex-wrap: wrap;
+    margin-bottom: 40px;
+}
+
+.game-card {
+    /* CLAVE: 50% menos la mitad del espacio de gap (10px) para el diseño de 2 columnas */
+    width: calc(50% - 10px); 
+    height: 120px; 
     
-    .game-icon {
-     font-size: 2.5rem;
-     margin-bottom: 0.5rem;
-    }
-    
-    .game-title {
-     font-size: 1.25rem;
-     font-weight: 600;
-     color: #1e293b;
-     margin-bottom: 0.5rem;
-    }
-    
-    .game-description {
-     font-size: 0.875rem;
-     color: #64748b;
-     flex-grow: 1;
-     margin-bottom: 1rem;
-    }
-    
-    .card-action {
-     color: #6366f1;
-     font-weight: 600;
-     font-size: 0.875rem;
-     align-self: flex-start;
-    }
-    
-    /* ------------------------------------------- */
-    /* 
-    /* ------------------------------------------- */
-    .results-section {
-     background-color: white;
-     padding: 1.5rem;
-     border-radius: 1rem;
-     box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
-    }
-    
-    .table-container {
-     overflow-x: auto;
-    }
-    
-    .leaderboard-table {
-     width: 100%;
-     border-collapse: separate;
-     border-spacing: 0;
-    }
-    
-    .leaderboard-table th,
-    .leaderboard-table td {
-     padding: 0.75rem 1rem;
-     text-align: left;
-    }
-    
-    .leaderboard-table th {
-     background-color: #f1f5f9; /* Slate-100 */
-     color: #1e293b;
-     font-weight: 600;
-    text-transform: uppercase;
-    font-size: 0.75rem;
-    letter-spacing: 0.05em;
-    }
-    
-    .leaderboard-table th:first-child {
-    border-top-left-radius: 0.5rem;
-    }
-    
-    .leaderboard-table th:last-child {
-    border-top-right-radius: 0.5rem;
-    }
-    
-    .leaderboard-table tr:nth-child(even) {
-    background-color: #f8fafc; 
-    }
-    
-    .leaderboard-table tbody tr:hover {
-    background-color: #e0e7ff; 
-    }
-    
-    .leaderboard-table td {
-    color: #475569;
-    font-size: 0.9rem;
-    }
-    
-    .score-cell {
-    font-weight: 700;
-    color: #ef4444;
-    }
-    
-    .highlight-row {
-     background-color: #e0e7ff !important; 
-    font-weight: 600;
-    border: 2px solid #6366f1;
-    }
-    
-    .loading-message, .empty-message {
+    display: grid;
+    /* CLAVE: Ícono (90px) | Contenido (todo el espacio restante) */
+    grid-template-columns: 90px 1fr; 
+    grid-template-rows: 1fr;
+    align-items: center;
+
+    text-decoration: none;
+    background: rgba(255, 255, 255, 0.15); 
+    padding: 15px; 
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+    transition: transform 0.2s, background 0.2s;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+.game-card:hover {
+    transform: translateY(-5px);
+    background: rgba(255, 255, 255, 0.25);
+}
+
+.game-icon {
+    font-size: 3em; 
+    grid-column: 1;
     text-align: center;
-     padding: 2rem;
-     color: #64748b;
-     font-style: italic;
-    }
-    
-    @media (max-width: 1024px) {
-     .app-layout {
-     grid-template-columns: 1fr; 
-     min-height: auto;
-     }
-     .sidebar {
-     position: static; 
-     height: auto;
-     border-right: none;
-     border-bottom: 1px solid #e2e8f0;
-     padding: 1rem;
-     }
-     .main-content {
-     padding: 1.5rem;
-    }
-    }
-    
-    
+}
 
-    a.active {
-background-color: #6366f1;
- color: white;
-    }
-    a.active:hover {
- background-color: #4f46e5; 
- color: white;
-    }
-    
-    main {
-scrollbar-width: thin;
- scrollbar-color: #9ca3af #f3f4f6;
-    }
-    
-    main::-webkit-scrollbar {
-width: 8px;
-    }
-    
-    main::-webkit-scrollbar-track {
- background: #f3f4f6;
- border-radius: 10px;
-    }
-    
-main::-webkit-scrollbar-thumb {
- background-color: #9ca3af;
- border-radius: 10px;
- border: 2px solid #f3f4f6;
-    }
-    
+.game-details {
+    color: #fff;
+    grid-column: 2;
+    padding-left: 10px; 
+    overflow: hidden; 
+    white-space: normal;
+}
+
+.game-title {
+    margin: 0 0 5px 0;
+    font-size: 1.2em;
+    font-weight: bold;
+}
+
+.game-description {
+    margin: 0;
+    font-size: 0.9em;
+    color: #eee;
+    line-height: 1.3;
+}
+
+/* Ajuste del botón 'Jugar/Abrir' */
+.play-btn {
+    display: inline-block; 
+    margin-top: 5px;
+    margin-left: 5px; 
+    color: #5bc0de;
+    font-weight: bold;
+    font-size: 0.9em;
+}
+
+/* Separador horizontal (Simplificado) */
+hr {
+    display: none; /* Ocultamos el separador si ya no hay sección debajo */
+}
+
+/* --- Estilos de Ranking (Eliminados) --- */
+/* (Se eliminaron todos los estilos .ranking-section y .leaderboard-table) */
+/* Los mensajes de estado como .loading-message y .empty-message se pueden mantener si se reutilizan */
+.loading-message, .empty-message {
+    color: #fff;
+    text-align: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 5px;
+    margin-top: 15px;
+}

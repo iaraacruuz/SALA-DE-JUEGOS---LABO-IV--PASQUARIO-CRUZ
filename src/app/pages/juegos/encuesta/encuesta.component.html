@@ -1,0 +1,89 @@
+<div class="survey-container">
+    <h1 class="survey-title">Encuesta de Satisfacción y Feedback</h1>
+    <p class="survey-subtitle">Tu opinión es muy importante para mejorar la plataforma de juegos.</p>
+
+    <form [formGroup]="surveyForm" (ngSubmit)="onSubmit()" class="survey-form">
+        
+        <div class="form-section">
+            <h2>Datos de Contacto (Opcional, pero ayuda a seguir el feedback)</h2>
+
+            <div class="form-group">
+                <label for="nombre_apellido">Nombre y Apellido *</label>
+                <input id="nombre_apellido" type="text" formControlName="nombre_apellido" 
+                        [class.is-invalid]="f['nombre_apellido'].invalid && f['nombre_apellido'].touched">
+                <div *ngIf="f['nombre_apellido'].invalid && f['nombre_apellido'].touched" class="error-message">
+                    El nombre y apellido son obligatorios.
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="edad">Edad *</label>
+                <input id="edad" type="number" formControlName="edad" 
+                        [class.is-invalid]="f['edad'].invalid && f['edad'].touched">
+                <div *ngIf="f['edad'].invalid && f['edad'].touched" class="error-message">
+                    <span *ngIf="f['edad'].errors?.['required']">La edad es obligatoria.</span>
+                    <span *ngIf="f['edad'].errors?.['min']">Debes ser mayor de 18 años para completar la encuesta.</span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="telefono">Teléfono (Opcional)</label>
+                <input id="telefono" type="text" formControlName="telefono">
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h2>Preguntas sobre los Juegos</h2>
+
+            <div class="form-group">
+                <label for="p1_control">Pregunta 1: ¿Qué tan en control te sientes al jugar en la plataforma? *</label>
+                <select id="p1_control" formControlName="p1_control" 
+                        [class.is-invalid]="f['p1_control'].invalid && f['p1_control'].touched">
+                    <option value="" disabled selected>Selecciona una opción</option>
+                    <option value="1">Muy poco</option>
+                    <option value="2">Poco</option>
+                    <option value="3">Neutral</option>
+                    <option value="4">Bastante</option>
+                    <option value="5">Totalmente</option>
+                </select>
+                <div *ngIf="f['p1_control'].invalid && f['p1_control'].touched" class="error-message">
+                    Debes seleccionar una respuesta.
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="p2_gusto">Pregunta 2: ¿Cuál fue tu juego favorito hasta ahora? *</label>
+                <select id="p2_gusto" formControlName="p2_gusto"
+                        [class.is-invalid]="f['p2_gusto'].invalid && f['p2_gusto'].touched">
+                    <option value="" disabled selected>Selecciona un juego</option>
+                    <option value="Ahorcado">Ahorcado</option>
+                    <option value="Preguntados">Preguntados</option>
+                    <option value="MayorMenor">Mayor o Menor</option>
+                    <option value="CalculadoraRapida">Calculadora Rápida</option>
+                    <option value="Otro">Otro/Ninguno</option>
+                </select>
+                <div *ngIf="f['p2_gusto'].invalid && f['p2_gusto'].touched" class="error-message">
+                    Debes seleccionar un juego.
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="p3_comentario">Pregunta 3: ¿Tienes algún comentario o sugerencia de mejora?</label>
+                <textarea id="p3_comentario" formControlName="p3_comentario" rows="4"></textarea>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <a [routerLink]="['/home']" class="btn-volver">
+                Volver a Inicio
+            </a>
+            <button type="submit" [disabled]="isSubmitting || surveyForm.invalid" class="submit-btn">
+                {{ isSubmitting ? 'Enviando Encuesta...' : 'Enviar Encuesta' }}
+            </button>
+        </div>
+
+        <p *ngIf="surveyForm.invalid && f['nombre_apellido'].touched" class="submit-error">
+            Por favor, completa todos los campos obligatorios (*).
+        </p>
+    </form>
+</div>

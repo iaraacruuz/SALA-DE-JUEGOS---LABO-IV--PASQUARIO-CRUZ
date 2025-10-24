@@ -1,112 +1,96 @@
-<div class="game-container">
-    <!-- Botón para volver que activa el modal de confirmación -->
-    <button (click)="mostrarConfirmacion()" class="back-button">
-        <span class="icon">⬅️</span> Volver a Home
-    </button>
-
-    <header>
-        <h1 class="text-3xl font-bold text-center text-title">Mayor o Menor</h1>
-        <p class="text-center text-secondary">Adivina si la siguiente carta será de mayor o menor valor. ¡Suma puntos!</p>
-    </header>
-
-    <section class="game-info">
-        <div class="score-display">
-            Puntuación: <span class="score-value">{{ score() }}</span>
-        </div>
-        <button (click)="iniciarJuego()" class="reset-button">
-            <span class="icon">🔄</span> Reiniciar Juego
-        </button>
-    </section>
-
-    <!-- Área Principal de las Cartas -->
-    <section class="card-area">
-
-        <!-- Carta Actual -->
-        @if (currentCard()) {
-            <div class="card current-card">
-                <div 
-                    class="card-inner"
-                    [ngClass]="{ 'red-suit': isRed(currentCard()!.suit) }"
-                >
-                    <div class="card-value top-left">{{ currentCard()!.display }}</div>
-                    <div class="card-suit-center">{{ currentCard()!.suit === 'H' ? '♥' : currentCard()!.suit === 'D' ? '♦' : currentCard()!.suit === 'C' ? '♣' : '♠' }}</div>
-                    <div class="card-value bottom-right">{{ currentCard()!.display }}</div>
-                </div>
-            </div>
-        }
-
-        <!-- Indicador -->
-        <div class="indicator">
-            <span class="icon">➡️</span>
-            ¿Mayor o Menor?
-        </div>
-
-        <!-- Carta Siguiente (oculta o revelada en caso de fin de juego) -->
-        <div 
-            class="card next-card"
-            [ngClass]="{ 
-                'revealed': predictionResult() !== null || !gameActive(),
-                'correct': predictionResult() === 'correcta',
-                'incorrect': predictionResult() === 'incorrecta'
-            }"
-        >
-            @if (nextCard()) {
-                <div 
-                    class="card-inner"
-                    [ngClass]="{ 'red-suit': isRed(nextCard()!.suit) }"
-                >
-                    <div class="card-value top-left">{{ nextCard()!.display }}</div>
-                    <div class="card-suit-center">{{ nextCard()!.suit === 'H' ? '♥' : nextCard()!.suit === 'D' ? '♦' : nextCard()!.suit === 'C' ? '♣' : '♠' }}</div>
-                    <div class="card-value bottom-right">{{ nextCard()!.display }}</div>
-                </div>
-            } @else {
-                <div class="card-inner back">FIN</div>
-            }
-        </div>
-    </section>
-
-    <!-- Botones de Predicción -->
-    <section class="controls">
-        @if (gameActive() && nextCard()) {
-            <button 
-                (click)="makePrediction('mayor')" 
-                [disabled]="predictionResult() !== null"
-                class="prediction-button greater"
-            >
-                Mayor
-            </button>
-            <button 
-                (click)="makePrediction('menor')"
-                [disabled]="predictionResult() !== null"
-                class="prediction-button lesser"
-            >
-                Menor
-            </button>
-        } @else {
-            <div class="game-over-message">
-                @if (predictionResult() === 'incorrecta') {
-                    <h2>¡Juego Terminado!</h2>
-                    <p>Fallaste. Tu puntuación final es: <span class="score-final">{{ score() }}</span></p>
-                } @else if (!nextCard() && gameActive()) {
-                    <h2>¡Mazo Vacío!</h2>
-                    <p>Lograste adivinar todas las cartas. Puntuación: <span class="score-final">{{ score() }}</span></p>
-                }
-            </div>
-        }
-    </section>
-
-</div>
-
-<!-- Modal de Confirmación de Salida (Misma lógica que Ahorcado) -->
-@if (mostrarConfirmacionSalir()) {
-    <div class="modal-overlay">
-        <div class="modal-content">
-            <h2 class="text-xl font-bold mb-4">¿Seguro que quieres salir?</h2>
-            <p class="mb-6 text-secondary">Perderás tu progreso actual en el juego.</p>
-            <div class="flex justify-end gap-3">
-                <button (click)="ocultarConfirmacion()" class="modal-button cancel">Cancelar</button>
-                <button (click)="confirmarSalida()" class="modal-button confirm">Sí, Salir</button>
-            </div>
-        </div>
+<div class="game-page-container">
+  <div class="game-card-container">
+    <div class="game-header">
+      <a routerLink="/home" class="btn-back">← Volver</a>
+      <h2>Mayor o Menor</h2>
     </div>
-}
+
+    <p class="user-info">Usuario: {{ formatUserDisplay(userEmail()) }}</p>
+
+    <ng-container *ngIf="isRankingLoading() && !isGameOver(); else gameReady">
+      <div class="loading-data">Cargando datos...</div>
+    </ng-container>
+
+    <ng-template #gameReady>
+      <div *ngIf="isGameOver()" class="game-over-message">
+        <h3>¡Fin del Juego!</h3>
+        <p>Tu puntuación final es: <span class="final-score-value">{{ score() }}</span></p>
+        <button (click)="restartGame()" class="btn-action btn-mayor">Volver a Jugar</button>
+      </div>
+
+      <ng-container *ngIf="!isGameOver()">
+        <div class="score-controls">
+          <p class="score-display">Puntaje: <span class="score-value">{{ score() }}</span></p>
+          <button (click)="restartGame()" class="btn-control">Reiniciar</button>
+        </div>
+
+        <div class="card-area">
+          <div class="card" [ngClass]="{'card-red': currentCard.color === 'red'}">
+            <span class="card-value top-left">{{ getCardValueDisplay(currentCard.value) }}</span>
+            <span class="card-suit">{{ currentCard.suit }}</span>
+            <span class="card-value bottom-right">{{ getCardValueDisplay(currentCard.value) }}</span>
+          </div>
+
+          <div class="prediction-icon">
+            <span class="icon-arrow">?</span>
+            <p>¿Será?</p>
+          </div>
+
+          <div *ngIf="nextCard; else cardHidden" 
+               class="card" 
+               [ngClass]="{'card-red': nextCard.color === 'red', 'result-correct': guessResult === 'correct', 'result-incorrect': guessResult === 'incorrect'}">
+            <span class="card-value top-left">{{ getCardValueDisplay(nextCard.value) }}</span>
+            <span class="card-suit">{{ nextCard.suit }}</span>
+            <span class="card-value bottom-right">{{ getCardValueDisplay(nextCard.value) }}</span>
+          </div>
+          
+          <ng-template #cardHidden>
+            <div class="card next-card card-hidden">
+              <span class="question-mark">?</span>
+            </div>
+          </ng-template>
+
+        </div>
+        
+        <div *ngIf="isProcessingGuess()" 
+             class="feedback-message"
+             [ngClass]="{'correct': guessResult === 'correct', 'incorrect': guessResult === 'incorrect'}">
+             {{ guessResult === 'correct' ? '¡Correcto! Siguiente ronda en 1.5s...' : '¡INCORRECTO! Fin del juego.' }}
+        </div>
+
+        <div class="action-buttons">
+          <button (click)="handleGuess(true)" class="btn-action btn-mayor" [disabled]="isProcessingGuess()">Mayor</button>
+          <button (click)="handleGuess(false)" class="btn-action btn-menor" [disabled]="isProcessingGuess()">Menor</button>
+        </div>
+      </ng-container>
+
+    </ng-template>
+  </div>
+
+  <div class="ranking-section">
+    <h3>🏆 Ranking (Mayor o Menor)</h3>
+    
+    <div *ngIf="isRankingLoading()" class="loading-ranking">Cargando Ranking...</div>
+
+    <table class="ranking-table" *ngIf="!isRankingLoading() && gameRanking().length > 0">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Usuario</th>
+                <th>Puntaje</th>
+                <th>Fecha</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let entry of gameRanking(); let i = index">
+                <td>{{ i + 1 }}</td>
+                <td>{{ formatUserDisplay(entry.user_email) }}</td>
+                <td>{{ entry.score }}</td>
+                <td>{{ formatRankingDate(entry.created_at) }}</td>
+            </tr>
+        </tbody>
+    </table>
+    
+    <p class="empty-ranking" *ngIf="!isRankingLoading() && gameRanking().length === 0">¡Sé el primero en el ranking!</p>
+  </div>
+</div>

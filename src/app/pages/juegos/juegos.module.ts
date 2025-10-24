@@ -1,20 +1,20 @@
+// src/app/pages/juegos/juegos.module.ts
+
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { JuegosRoutingModule } from './juegos-routing.module';
-import { AhorcadoComponent } from './ahorcado/ahorcado.component'; 
-import { MayorMenorComponent } from './mayor-menor/mayor-menor.component'; 
-import { PreguntadosComponent } from './preguntados/preguntados.component'; 
-import { CalculadoraRapidaComponent } from './calculadora-rapida/calculadora-rapida.component'; 
-
+import { JuegosRoutingModule } from './juegos-routing.module'; // La importación es correcta
+import { RouterModule } from '@angular/router'; 
+// ... (imports de componentes)
 
 @NgModule({
+  declarations: [
+    // ... componentes
+  ],
   imports: [
     CommonModule,
-    JuegosRoutingModule,
-    AhorcadoComponent,
-    MayorMenorComponent,
-    PreguntadosComponent,
-    CalculadoraRapidaComponent
-  ]
+    JuegosRoutingModule, // Referencia al módulo de rutas
+    RouterModule 
+  ],
+  // ...
 })
-export class JuegosModule { }
+export class JuegosModule {}

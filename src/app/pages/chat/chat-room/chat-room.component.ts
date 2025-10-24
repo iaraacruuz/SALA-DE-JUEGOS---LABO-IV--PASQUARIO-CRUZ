@@ -1,55 +1,119 @@
-import { Component } from '@angular/core';
-import { Router } from '@angular/router';
-// 🟢 Importamos los módulos necesarios para el template
-import { FormsModule, ReactiveFormsModule } from '@angular/forms'; 
+import { Component, inject, signal, effect, OnInit } from '@angular/core';
+import { SupabaseChatService } from '../../../../app/supabase-chat.service';
+import { SupabaseService } from '../../../../app/supabase.service';
 import { CommonModule } from '@angular/common';
-
+import { FormsModule } from '@angular/forms';
 
 @Component({
-  selector: 'app-chat-room',
-  // 🟢 Se define como Standalone
-  standalone: true, 
-  // 🟢 Se importan las dependencias (CommonModule para *ngFor y FormsModule para [(ngModel)])
-  imports: [CommonModule, FormsModule, ReactiveFormsModule], 
-  templateUrl: './chat-room.component.html',
-  styleUrls: ['./chat-room.component.scss']
+  selector: 'app-chat-room',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  template: `
+    <div class="flex flex-col h-[80vh] max-w-lg mx-auto bg-white rounded-xl shadow-2xl overflow-hidden font-sans">
+      
+      <header class="bg-blue-600 text-white p-4 text-center text-xl font-semibold shadow-md">
+        💬 Sala de Chat Pública
+      </header>
 
+      <div #messageList class="message-list flex-grow overflow-y-auto p-4 space-y-3 bg-gray-50">
+        @for (message of chatService.messages(); track message.id) {
+          <div 
+            class="flex"
+            [class.justify-end]="message.user_id === currentUserId()"
+            [class.justify-start]="message.user_id !== currentUserId()"
+          >
+            <div 
+              class="max-w-xs md:max-w-md p-3 rounded-xl break-words shadow-md transition-all duration-300"
+              [ngClass]="{
+                'bg-blue-100 text-gray-800 rounded-br-none': message.user_id !== currentUserId(),
+                'bg-blue-500 text-white rounded-bl-none': message.user_id === currentUserId()
+              }"
+            >
+              <strong class="text-xs block mb-1 opacity-75">
+                {{ message.user_email }}
+              </strong>
+              <p class="text-sm">{{ message.content }}</p>
+              <span class="text-[10px] opacity-75 mt-1 block text-right">{{ formatDate(message.created_at) }}</span>
+            </div>
+          </div>
+        }
+        @empty {
+          <p class="text-gray-500 text-center p-4">No hay mensajes todavía 💤</p>
+        }
+      </div>
+
+      <footer class="p-4 border-t border-gray-200 bg-white">
+        <div class="flex space-x-2">
+          <input
+            type="text"
+            [(ngModel)]="newChatMessage"
+            placeholder="Escribe un mensaje..."
+            (keydown.enter)="sendMessage()"
+            [disabled]="!chatService.isConnected()"
+            class="flex-grow p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100"
+          >
+          <button
+            (click)="sendMessage()"
+            [disabled]="!chatService.isConnected() || newChatMessage.trim().length === 0"
+            class="bg-blue-600 text-white p-3 rounded-lg shadow-lg hover:bg-blue-700 disabled:bg-gray-400 transition font-medium"
+          >
+            Enviar
+          </button>
+        </div>
+        <p *ngIf="!chatService.isConnected()" class="text-red-500 text-xs mt-1">Conexión al chat inactiva.</p>
+      </footer>
+    </div>
+  `,
+  styles: [`
+    :host {
+      display: block;
+      padding: 20px;
+      background: linear-gradient(to bottom right, #e0f2fe, #f8fafc);
+      min-height: 100vh;
+    }
+
+    .message-list {
+      scroll-behavior: smooth;
+    }
+  `]
 })
-export class ChatRoomComponent {
-  user: any;
-  
-  messages: { user: string; content: string; timestamp: Date }[] = [];
-  newMessage: string = '';
+export class ChatRoomComponent implements OnInit {
 
-  constructor(private router: Router) {
-    // Simulamos que el usuario está cargado 
-    this.user = { email: 'testUser@app.com' }; 
-    this.messages = [
-      { user: 'Admin@app.com', content: '¡Bienvenido al chat!', timestamp: new Date(Date.now() - 60000) },
-      { user: 'testUser@app.com', content: '¡Hola! Probando el chat.', timestamp: new Date() },
-    ];
+  chatService = inject(SupabaseChatService);
+  supabaseService = inject(SupabaseService);
+
+  newChatMessage: string = '';
+  currentUserId = this.supabaseService.currentUserId;
+
+  constructor() {
+    // Efecto que hace scroll cada vez que hay nuevos mensajes
+    effect(() => {
+      this.chatService.messages();
+      setTimeout(() => this.scrollToBottom(), 100);
+    });
   }
 
-  // 🔹 Navegar al login
-  goLogin() {
-    this.router.navigate(['/login']);
-  }
+  ngOnInit() {}
 
-  // 🔹 Navegar al registro
-  goRegister() {
-    this.router.navigate(['/register']);
-  }
+  async sendMessage() {
+    const messageContent = this.newChatMessage.trim();
+    if (!messageContent) return;
 
-  sendMessage() {
-    if (this.newMessage.trim() === '') return;
+    await this.chatService.sendMessage(messageContent);
+    this.newChatMessage = ''; // Limpia el input
+    // El scroll se encargará de hacerse automáticamente gracias al `effect`
+  }
 
-    const message = {
-      user: this.user?.email || 'Anónimo',
-      content: this.newMessage,
-      timestamp: new Date()
-    };
+  scrollToBottom() {
+    // Usamos el querySelector para encontrar el contenedor de mensajes
+    const container = document.querySelector('.message-list'); 
+    if (container) {
+      container.scrollTop = container.scrollHeight;
+    }
+  }
 
-    this.messages.push(message);
-    this.newMessage = '';
-  }
+  formatDate(dateString: string): string {
+    const date = new Date(dateString);
+    return date.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+  }
 }

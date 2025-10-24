@@ -1,131 +1,124 @@
-import { Component, OnInit, signal, computed, inject } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
-import { CommonModule } from '@angular/common';
+import { Component, computed, inject, signal, OnInit, OnDestroy } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive, NavigationEnd } from '@angular/router'; 
+import { CommonModule, NgClass, TitleCasePipe } from '@angular/common'; 
+import { SupabaseRankingService } from '../../../app/supabase-ranking.service';
+import { Subscription } from 'rxjs'; 
+import { SupabaseService } from '../../../app/supabase.service'; 
+import { User, AuthChangeEvent } from '@supabase/supabase-js';
 
-import { supabase } from '../../supabase-client'; 
-import { User } from '@supabase/supabase-js'; 
-import { ChangeDetectionStrategy } from '@angular/core';
+const ADMIN_USER_ID = '8057753a-4902-4502-b85e-bde30fa58626';
 
-import { SupabaseService } from '../../supabase.service'; 
+interface NavItem {
+  label: string;
+  path: string;
+  icon: string;
+  adminOnly?: boolean;
+}
 
-
-interface GameResult {
-  id: string; 
-  game: string; 
-  score: number; 
-  user_id: string; 
-  user_email: string; 
-  created_at: string; 
+interface GameCard {
+  title: string;
+  description: string;
+  path: string;
+  icon: string;
 }
 
 @Component({
   selector: 'app-home',
-  templateUrl: './home.component.html', 
-  styleUrls: ['./home.component.css'],  
   standalone: true,
-  imports: [CommonModule, RouterLink],
-  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [CommonModule, RouterLink, RouterLinkActive, NgClass, TitleCasePipe], 
+  templateUrl: './home.component.html', 
+  styleUrls: ['./home.component.css'] 
 })
-export class HomeComponent implements OnInit {
-
-  user = signal<User | null>(null);
-
-
-  leaderboard = signal<GameResult[]>([]);
-  isLoadingResults = signal(true);
-
-
-  userId = computed(() => this.user()?.id || 'anonymous');
-  userEmail = computed(() => this.user()?.email || 'cargando@supabase.com');
-
-  // Inyecta servicios
+export class HomeComponent implements OnInit, OnDestroy { 
   private router = inject(Router);
-
   private supabaseService = inject(SupabaseService); 
+  private rankingService = inject(SupabaseRankingService); 
 
-  // menu lateral
-  navItems = [
-    { label: 'Home', path: '/home', icon: '🏠' },
-    { label: 'Chat', path: '/chat', icon: '💬' },
-    { label: 'Quién Soy', path: '/quien-soy', icon: '🧑‍💻' },
+  private routerSubscription!: Subscription; 
+  private authSubscription: any;
+  
+  userEmail = this.rankingService.currentUserEmail;
+  userId = this.rankingService.currentUserId;
+  isAdmin = false;
+
+  navItems: NavItem[] = [
+    { label: 'Inicio', path: '/home', icon: '🏠' },
+    { label: 'Encuesta', path: '/juegos/encuesta', icon: '📋' }, 
+    { label: 'Quién Soy', path: '/quien-soy', icon: '👤' },
+    { label: 'Chat', path: '/chat', icon: '💬' }, 
   ];
+  
+  private adminNavItem: NavItem = { 
+    label: 'Admin Respuestas', 
+    path: '/admin/respuestas', 
+    icon: '🔑',
+    adminOnly: true
+  };
 
-  // Datos de las tarjetas de juego
-  gameCards = [
-    { title: 'Ahorcado', path: 'juegos/ahorcado', icon: '🧠', description: 'Adivina la palabra antes de que se agote la paciencia.' },
-    { title: 'Mayor o Menor', path: 'juegos/mayor-menor', icon: '🃏', description: 'Predice si la siguiente carta será más alta o más baja.' },
-    { title: 'Preguntados', path: 'juegos/preguntados', icon: '🌍', description: 'Responde preguntas de cultura general y demuestra tu conocimiento.' },
-    { title: 'Calculadora Rápida', path: 'juegos/calculadora-rapida', icon: '➕', description: 'Resuelve operaciones simples bajo presión. ¡Solo tienes 60 segundos!' },
+  gameCards: GameCard[] = [
+    { title: 'Ahorcado', description: 'Adivina la palabra oculta antes de que se agote tu suerte.', path: '/juegos/ahorcado', icon: '😵' },
+    { title: 'Preguntados', description: 'Demuestra tu conocimiento con preguntas de cultura general.', path: '/juegos/preguntados', icon: '🧠' },
+    { title: 'Mayor o Menor', description: 'Predice si la siguiente carta será mayor o menor.', path: '/juegos/mayor-menor', icon: '🃏' },
+    { title: 'Calculadora Rápida', description: 'Resuelve operaciones sencillas contra el reloj.', path: '/juegos/calculadora-rapida', icon: '⏱️' },
+    { title: 'Encuesta', description: 'Comparte tu opinión sobre nuestros juegos y servicios.', path: '/juegos/encuesta', icon: '📋' },
   ];
-
+  
   ngOnInit(): void {
-    // 1. la sesión actual
-    supabase.auth.getSession().then(({ data }) => {
-      this.user.set(data.session?.user ?? null);
-      this.loadLeaderboard(); 
-    });
-
-    //  Se suscribe a los cambios de estado 
-    supabase.auth.onAuthStateChange((_event, session) => {
-      this.user.set(session?.user ?? null);
-      this.loadLeaderboard();
-    });
+    this.authSubscription = this.supabaseService.supabaseClient.auth.onAuthStateChange(
+      (event: AuthChangeEvent, session: any) => {
+        if (session?.user) {
+          this.checkAdminStatus(session.user);
+        } else {
+          this.isAdmin = false;
+          this.updateNavItems(null);
+        }
+      }
+    ).data.subscription;
   }
-
-  /**
-    Carga el Top 10 de resultados de juego usando el SupabaseService. */
-  async loadLeaderboard(): Promise<void> {
-    this.isLoadingResults.set(true);
-
-    // Llama al servicio centralizado para obtener los datos de la tabla 'scores'
-    const data = await this.supabaseService.getTopTenScores();
-
-    // El error ya se maneja dentro del servicio
-    this.leaderboard.set(data as GameResult[]);
-    this.isLoadingResults.set(false);
-  }
-
-  /**
-   cierre de sesión con Supabase.
-    */
-  async logout(): Promise<void> {
-    const { error } = await supabase.auth.signOut();
-    if (!error) {
-      // Navega al login; el AuthGuard se encargará de mantener la protección de rutas
-      this.router.navigateByUrl('/login');
-    } else {
-      console.error('Error al cerrar sesión:', error);
+  
+  ngOnDestroy(): void {
+    if (this.routerSubscription) {
+      this.routerSubscription.unsubscribe();
+    }
+    if (this.authSubscription) {
+      this.authSubscription.unsubscribe();
     }
   }
 
-  /**
-     Navega a la ruta del juego especificado
-    */
-  navigateToGame(gamePath: string): void {
-    // Usa navigateByUrl para ir directamente a la ruta protegida (ej: /juegos/calculadora-rapida)
-    this.router.navigateByUrl(gamePath);
+  checkAdminStatus(user: User | null) {
+    const newIsAdmin = user?.id === ADMIN_USER_ID;
+    
+    if (newIsAdmin !== this.isAdmin) {
+      this.isAdmin = newIsAdmin;
+      this.updateNavItems(newIsAdmin ? this.adminNavItem : null);
+    }
   }
 
-  /**
-    * obtener el ID de la ruta activa para resaltar el nav-link
-    */
-  isCurrentRoute(path: string): boolean {
-    // Comprueba si la URL actual incluye el path
-    return this.router.url.includes(path);
+  updateNavItems(adminItem: NavItem | null) {
+    const baseNavItems = this.navItems.filter(item => !item.adminOnly);
+    
+    if (adminItem) {
+      this.navItems = [...baseNavItems, adminItem];
+    } else {
+      this.navItems = baseNavItems;
+    }
   }
 
-  /**
-    * Formatea la fecha y hora de Supabase 
-    */
-  formatDate(timestamp: string): string {
-    if (!timestamp) return 'N/A';
+  formatUserDisplay(email: string | null): string {
+    if (!email || email === 'anonymous@game.com' || email === this.rankingService.anonEmail) {
+      return 'Anónimo';
+    }
+    
+    const parts = email.split('@');
+    return parts[0]; 
+  }
 
-    return new Date(timestamp).toLocaleString('es-AR', {
-      year: 'numeric',
-      month: 'numeric',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
+  async logout(): Promise<void> {
+    try {
+      await this.rankingService.logout(); 
+      this.router.navigate(['/login']); 
+    } catch (error) {
+      console.error('Error al cerrar sesión:', error);
+    }
   }
 }

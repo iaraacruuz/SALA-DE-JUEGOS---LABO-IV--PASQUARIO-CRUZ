@@ -12,7 +12,7 @@ export class AuthGuard {
     if (data.session) {
       return true; // ✅ hay sesión activa
     } else {
-      return this.router.parseUrl('/login'); // 🚀 si no, redirige a /login
+      return this.router.parseUrl('/login'); 
     }
   }
 }

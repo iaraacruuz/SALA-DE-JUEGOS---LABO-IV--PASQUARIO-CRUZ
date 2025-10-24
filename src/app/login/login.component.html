@@ -55,18 +55,6 @@
           </div>
         </form>
 
-        <div class="quick-login-section">
-          <p class="text-center quick-login-title">**Acceso Rápido**</p>
-          <div class="quick-login-buttons">
-            <button class="btn btn-quick-login" type="button" (click)="quickLogin('test1@mail.com','123456')">
-              Usuario 1
-            </button>
-            <button class="btn btn-quick-login" type="button" (click)="quickLogin('test2@mail.com','123456')">
-              Usuario 2
-            </button>
-          </div>
-        </div>
-
         <p *ngIf="error" class="error-message text-center message-margin-top">{{ error }}</p>
         <p *ngIf="success" class="success-message text-center message-margin-top">{{ success }}</p>
 

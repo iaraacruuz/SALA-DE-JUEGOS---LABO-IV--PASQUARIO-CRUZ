@@ -1,282 +1,189 @@
-/* --- Paleta de Colores --- */
-:root {
- --color-primary: #3F51B5; 
- --color-primary-light: #C5CAE9; 
- --color-title: #1A237E; 
- --color-secondary: #757575; 
- --color-success: #4CAF50; 
- --color-danger: #F44336; 
- --color-background: #F5F5F5;
- --color-card-bg: #FFFFFF;
+/* Contenedor principal */
+.full-screen-container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, rgb(232, 234, 246) 0%, rgb(197, 202, 233) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
 }
 
 .game-container {
- max-width: 800px;
- margin: 40px auto;
- padding: 30px;
- background-color: var(--color-background);
- border-radius: 16px;
- box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
-font-family: 'Inter', sans-serif;
- position: relative;
+  max-width: 1200px;
+  width: 100%;
+  margin: 20px auto;
+  padding: 30px;
+  background-color: #F5F5F5;
+  border-radius: 20px;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+  position: relative;
+  display: flex;
+  flex-direction: column;
 }
 
-.text-title { color: var(--color-title); }
-.text-secondary { color: var(--color-secondary); }
-
-/* --------------------
-
-   -------------------- */
-.back-button {
- position: absolute;
- top: 15px;
- left: 15px;
-padding: 8px 15px;
- background-color: var(--color-primary-light);
- color: var(--color-primary);
- border: 1px solid var(--color-primary);
- border-radius: 8px;
- cursor: pointer;
-font-weight: 600;
- transition: background-color 0.2s, color 0.2s;
- z-index: 20;
+/* Grid de juego y ranking */
+.grid-layout {
+  display: grid;
+  grid-template-columns: 2.5fr 1fr; /* Preguntas 2.5x, Ranking 1x */
+  gap: 30px;
+  align-items: start;
 }
 
-.back-button:hover {
- background-color: var(--color-primary);
- color: white;
+/* Columnas */
+.main-game-column {
+  display: flex;
+  flex-direction: column;
+  background-color: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.05);
 }
 
-header {
- margin-bottom: 25px;
- padding-top: 20px;
+.ranking-column {
+  display: flex;
+  flex-direction: column;
+  background-color: #212121;
+  padding: 20px;
+  border-radius: 12px;
+  color: white;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: inset 0 0 10px rgba(0,0,0,0.4);
 }
 
-/* --------------------
-
-   -------------------- */
-.game-info {
- display: flex;
- justify-content: space-between;
- align-items: center;
- margin-bottom: 20px;
- padding: 10px 0;
- border-bottom: 1px solid #E0E0E0;
+/* Media query para móviles */
+@media (max-width: 992px) {
+  .grid-layout {
+    grid-template-columns: 1fr;
+  }
+  .main-game-column {
+    order: 1;
+  }
+  .ranking-column {
+    order: 2;
+    margin-top: 20px;
+  }
 }
 
-.score-box, .question-count {
-font-size: 1.1rem;
-font-weight: 500;
- color: var(--color-secondary);
-}
-.score-value {
- font-weight: 700;
- color: var(--color-primary);
-}
+/* --- ESTILOS ADICIONALES PARA LA TABLA DE RANKING --- */
 
-/* --------------------
-   
-   -------------------- */
-.quiz-area {
- min-height: 400px;
- display: flex;
- justify-content: center;
- align-items: center;
+/* Estilo para los encabezados */
+.ranking-header {
+    display: grid;
+    grid-template-columns: 0.2fr 1.5fr 0.5fr 1fr; /* Posición, Usuario, Puntaje, Fecha */
+    padding: 8px 10px;
+    margin-bottom: 5px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    font-weight: bold;
+    color: #bbbbbb;
+    font-size: 0.85rem;
 }
 
-.question-card {
- background-color: var(--color-card-bg);
- padding: 30px;
- border-radius: 12px;
- box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
- width: 100%;
- text-align: center;
- border-top: 5px solid var(--color-primary);
+/* Estilo de la lista de ranking */
+.ranking-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
 }
 
-.category-tag {
- display: inline-block;
- background-color: var(--color-primary-light);
-color: var(--color-primary);
- padding: 5px 15px;
- border-radius: 20px;
- font-size: 0.9rem;
- font-weight: 600;
- margin-bottom: 20px;
+.ranking-entry {
+    display: grid;
+    grid-template-columns: 0.2fr 1.5fr 0.5fr 1fr; /* Mismo grid que el header */
+    padding: 10px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    background-color: #333333; /* Fondo de la fila */
+    transition: background-color 0.3s;
+    align-items: center;
+    font-size: 0.9rem;
 }
 
-.question-text {
- font-size: 1.5rem;
- font-weight: 600;
- color: var(--color-title);
- margin-bottom: 30px;
+.ranking-entry:hover {
+    background-color: #444444;
 }
 
-.options-grid {
- display: grid;
- grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
- gap: 15px;
- justify-content: center;
+.position {
+    font-weight: bold;
+    color: #8a8a8a;
 }
 
-.option-button {
- padding: 15px 20px;
-border: 2px solid var(--color-primary);
- border-radius: 8px;
- background-color: white;
- color: var(--color-primary);
- font-size: 1rem;
- text-align: left;
- cursor: pointer;
-transition: background-color 0.2s, transform 0.1s, border-color 0.2s;
- font-weight: 500;
+/* Colores para el Top 3 */
+.ranking-entry.gold {
+    background: linear-gradient(90deg, #ffd70030, #333333);
 }
 
-
-.option-button:hover:not([disabled]) {
- background-color: var(--color-primary);
- color: white;
- transform: translateY(-2px);
- box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+.ranking-entry.silver {
+    background: linear-gradient(90deg, #c0c0c030, #333333);
 }
 
-
-.option-button.correct {
-background-color: var(--color-success);
- color: white;
- border-color: var(--color-success);
-}
-.option-button.incorrect {
- background-color: var(--color-danger);
- color: white;
-border-color: var(--color-danger);
-}
-.option-button.disabled {
- opacity: 0.7;
-cursor: not-allowed;
+.ranking-entry.bronze {
+    background: linear-gradient(90deg, #cd7f3230, #333333);
 }
 
-.feedback-message {
- margin-top: 25px;
- padding: 15px;
- border-radius: 8px;
- font-size: 1.1rem;
- font-weight: 600;
+.score-rank {
+    font-weight: bold;
+    color: #4CAF50; /* Color verde para el puntaje */
 }
 
-.feedback-message.correct {
- background-color: #E8F5E9; /* Verde muy claro */
-color: var(--color-success);
+.game-date {
+    font-size: 0.75rem;
+    color: #999999;
+    text-align: right;
 }
 
-.feedback-message.incorrect {
- background-color: #FFEBEE; /* Rojo muy claro */
- color: var(--color-danger);
+/* Ajuste si el tamaño de pantalla es más pequeño */
+@media (max-width: 992px) {
+    .ranking-header, .ranking-entry {
+        grid-template-columns: 0.2fr 1.5fr 0.5fr 1fr;
+    }
 }
-
-
-.loading-state, .error-state, .game-over-screen {
- text-align: center;
- padding: 50px 20px;
- width: 100%;
-}
-
-.error-state p {
-color: var(--color-danger);
- font-weight: 600;
- margin-bottom: 15px;
-}
-
-.game-over-screen .final-score-value {
-font-size: 3rem;
- font-weight: 800;
- color: var(--color-primary);
-}
-
-.retry-button {
- padding: 12px 25px;
- border: none;
- border-radius: 8px;
- background-color: var(--color-primary);
- color: white;
-font-weight: bold;
- cursor: pointer;
-transition: background-color 0.2s;
-}
-
-/* --------------------
-   Modal de Confirmación
-   -------------------- */
-.modal-overlay {
- position: fixed;
- top: 0;
- left: 0;
- width: 100%;
- height: 100%;
- background-color: rgba(0, 0, 0, 0.6);
- display: flex;
- justify-content: center;
- align-items: center;
- z-index: 100;
+/* Estilos del modal de confirmación */
+.confirmation-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
 }
 
 .modal-content {
- background-color: white;
- padding: 30px;
- border-radius: 10px;
- box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
- max-width: 400px;
- width: 90%;
- text-align: center;
+    background-color: #fff;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    text-align: center;
+    max-width: 400px;
 }
 
-.modal-button {
- padding: 10px 20px;
- border: none;
- border-radius: 6px;
- font-weight: bold;
- cursor: pointer;
- transition: background-color 0.2s;
+.btn-confirm, .btn-cancel {
+    padding: 10px 20px;
+    margin: 10px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background-color 0.3s;
 }
 
-.modal-button.cancel {
- background-color: #e0e0e0;
- color: var(--color-secondary);
+.btn-confirm {
+    background-color: #f44336;
+    color: white;
 }
 
-.modal-button.cancel:hover {
- background-color: #cccccc;
+.btn-confirm:hover {
+    background-color: #d32f2f;
 }
 
-.modal-button.confirm {
- background-color: var(--color-danger);
- color: white;
+.btn-cancel {
+    background-color: #ccc;
+    color: #333;
 }
 
-.modal-button.confirm:hover {
- background-color: #c62828;
-}
-
-
-/* --------------------
-   Responsividad
-   -------------------- */
-@media (max-width: 650px) {
-.game-container {
- margin: 20px 10px;
- padding: 15px;
- }
-
- .question-text {
- font-size: 1.2rem;
- }
-
-.options-grid {
- grid-template-columns: 1fr;
- }
-
- .option-button {
- padding: 12px 15px;
- font-size: 0.95rem;
- }
+.btn-cancel:hover {
+    background-color: #bbb;
 }

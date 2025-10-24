@@ -1,302 +1,176 @@
-/* Colores y Variables (usando la paleta Verde Manzana) */
-:root {
---color-primary-light: #C5E1A5; /* Verde muy claro */ --color-primary: #8BC34A; /* Verde Manzana */
---color-primary-dark: #689F38; /* Verde Oscuro */
---color-success: #4CAF50; /* Verde Éxito */
---color-danger: #F44336;  /* Rojo Peligro */
---color-text: #333333; /* Texto general */
---color-secondary-text: #666666; /* Texto secundario */
-}
+/* 🎨 --- DISEÑO MODERNO Y ORDENADO PARA EL AHORCADO --- */
 
 .ahorcado-container {
-     max-width: 900px;
-margin: 40px auto;
-padding: 30px;
-background-color: #ffffff;
-border-radius: 12px;
-box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-font-family: 'Inter', sans-serif;
- position: relative; /* Para posicionar el botón de regreso */
+    position: relative;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding-bottom: 4rem;
+    background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 
-/* --------------------
-   Botón de Regreso a Home
-   -------------------- */
-.back-button {
-position: absolute;
-top: 15px;
-left: 15px;
-padding: 8px 15px;
-background-color: var(--color-primary-light);
- color: var(--color-primary-dark);
-border: 1px solid var(--color-primary);
- border-radius: 8px;
-cursor: pointer;
-font-weight: 600;
-transition: background-color 0.2s;
-z-index: 20;
+/* 🧠 Título */
+header h1 {
+    font-family: 'Poppins', sans-serif;
+    letter-spacing: 1px;
+    color: #2563eb;
 }
 
-.back-button:hover {
-background-color: var(--color-primary);
- color: white;
-}
-
-header {
-margin-bottom: 30px;
-text-align: center;
-padding-top: 30px; /* Espacio para el botón de regreso */
-}
-
-.text-primary-dark {
-     color: var(--color-primary-dark);
-}
-
-.text-secondary-text {
- color: var(--color-secondary-text);
-}
-
-/* --------------------
-   Área de Juego y Dibujo
-   -------------------- */
-
-.game-area {
- display: flex;
- flex-direction: column;
- align-items: center;
- gap: 20px;
- margin-bottom: 40px;
-position: relative;
-}
-
+/* 🎨 Dibujo */
 .hangman-display {
-width: 250px;
- height: 250px;
- border: 1px solid var(--color-primary-light);
- border-radius: 8px;
- padding: 10px;
+    background: #ffffffcc;
+    border-radius: 1.5rem;
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(200, 200, 200, 0.4);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    padding: 1rem;
 }
 
-.hangman-svg {
-    width: 100%;
- height: 100%;
-stroke: var(--color-text);
-stroke-width: 2;
- fill: none;
-}
-
-/* Estilos de las partes del cuerpo (para que sean visibles) */
-.hangman-svg circle, .hangman-svg line:nth-child(5), .hangman-svg line:nth-child(6), 
-.hangman-svg line:nth-child(7), .hangman-svg line:nth-child(8), .hangman-svg line:nth-child(9) {
-fill: var(--color-primary-dark);
-stroke: var(--color-primary-dark);
-}
-.hangman-svg circle { fill: #fff; }
-
-
-/* --------------------
-   Palabra y Mensaje
-   -------------------- */
-
-.word-info {
- text-align: center;
- width: 100%;
- margin-top: 20px;
-}
-
+/* 🔤 Palabra actual */
 .word-display {
-font-size: 3rem; font-weight: 700;
- letter-spacing: 15px; 
- margin-bottom: 10px;
-color: var(--color-primary-dark);
-text-align: center;
-user-select: none;
+    font-size: 2rem;
+    letter-spacing: 0.4rem;
+    font-family: 'Fira Code', monospace;
+    color: #1e3a8a;
+    margin-bottom: 1.5rem;
+    display: flex;
+    justify-content: center;
+    gap: 0.6rem;
 }
 
-.error-letters {
- color: var(--color-danger);
-  font-weight: 600;
+.word-display span {
+    border-bottom: 2px solid #60a5fa;
+    min-width: 24px;
+    text-align: center;
 }
 
-/* Mensaje de Fin de Juego (Overlay) */
-.game-message {
- position: absolute;
-top: 50%;
- left: 50%;
- transform: translate(-50%, -50%);
- z-index: 10;
- padding: 30px;
- border-radius: 10px;
- text-align: center;
- box-shadow: 0 0 30px rgba(0, 0, 0, 0.3);
- backdrop-filter: blur(5px);
- border: 2px solid;
+/* 📉 Panel de información */
+.word-info {
+    text-align: center;
+    background: #ffffffcc;
+    padding: 1.5rem 2rem;
+    border-radius: 1.2rem;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    backdrop-filter: blur(8px);
 }
 
-.game-message.win {
- background-color: rgba(76, 175, 80, 0.9);
- border-color: var(--color-success);
- color: white;
-}
-
-.game-message.lose {
- background-color: rgba(244, 67, 54, 0.9);
- border-color: var(--color-danger);
- color: white;
-}
-
-.retry-button {
- margin-top: 15px;
-padding: 10px 20px;
-border: none;
- border-radius: 8px;
- background-color: white;
- color: var(--color-primary-dark);
- font-weight: bold;
- cursor: pointer;
- transition: background-color 0.2s, transform 0.1s;
- box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
-}
-
-.retry-button:hover {
- background-color: #f0f0f0;
- transform: translateY(-1px);
-}
-
-
-/* --------------------
-   Teclado Interactivo
-   -------------------- */
-
+/* ⌨️ Teclado */
 .keyboard {
- display: flex;
- flex-wrap: wrap;
- justify-content: center;
- gap: 8px;
- margin-top: 30px;
+    background: #ffffffee;
+    border-radius: 1rem;
+    padding: 1rem 1.5rem;
+    margin-top: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
 }
 
 .letter-button {
- width: 45px;
- height: 45px;
- font-size: 1.1rem;
- font-weight: bold;
- color: var(--color-text);
- background-color: var(--color-primary-light);
- border: 2px solid var(--color-primary-dark);
- border-radius: 6px;
- cursor: pointer;
- transition: background-color 0.2s, transform 0.1s, opacity 0.2s;
- display: flex;
- align-items: center;
- justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    transition: all 0.15s ease;
+    background-color: #e0f2fe;
+    color: #1e40af;
+    border: none;
+    cursor: pointer;
 }
 
-/* Estado normal (no usado) */
 .letter-button:not([disabled]):hover {
- background-color: var(--color-primary);
- color: white;
- transform: scale(1.05);
+    background-color: #3b82f6;
+    color: white;
+    transform: translateY(-2px);
 }
 
-/* Letra correcta (Adivinada) */
-.letter-button.correct {
- background-color: var(--color-success);
- color: white;
- border-color: var(--color-success);
- cursor: default;
-}
-
-/* Letra incorrecta (Errada) */
-.letter-button.incorrect {
- background-color: var(--color-danger);
- color: white;
- border-color: var(--color-danger);
- cursor: default;
-}
-
-/* Botón deshabilitado */
 .letter-button[disabled] {
- opacity: 0.5;
- cursor: not-allowed;
- box-shadow: none;
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
-/* --------------------
-   Modal de Confirmación
-   -------------------- */
-.modal-overlay {
- position: fixed;
- top: 0;
- left: 0;
- width: 100%;
- height: 100%;
- background-color: rgba(0, 0, 0, 0.6);
- display: flex;
- justify-content: center;
- align-items: center;
- z-index: 30;
+/* 🏁 Mensaje final */
+.game-message {
+    border-radius: 1rem;
+    font-family: 'Poppins', sans-serif;
+    background: #ffffffcc;
+    padding: 1.5rem 2rem;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
 }
 
-.modal-content {
- background-color: white;
- padding: 30px;
- border-radius: 10px;
- box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
- max-width: 400px;
- width: 90%;
+/* ⚠️ Confirmación salida */
+.confirm-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
 
-.modal-button {
- padding: 10px 20px;
- border: none;
- border-radius: 6px;
- font-weight: bold;
- cursor: pointer;
- transition: background-color 0.2s;
+.confirm-box {
+    background: white;
+    padding: 2rem;
+    border-radius: 1rem;
+    text-align: center;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
 }
 
-.modal-button.cancel {
- background-color: #e0e0e0;
- color: var(--color-text);
+.confirm-box .buttons {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 1rem;
 }
 
-.modal-button.cancel:hover {
- background-color: #cccccc;
+.yes-btn {
+    background-color: #ef4444;
+    color: white;
+    border: none;
+    padding: 0.6rem 1.2rem;
+    border-radius: 8px;
+    cursor: pointer;
 }
 
-.modal-button.confirm {
-background-color: var(--color-danger);
- color: white;
+.no-btn {
+    background-color: #3b82f6;
+    color: white;
+    border: none;
+    padding: 0.6rem 1.2rem;
+    border-radius: 8px;
+    cursor: pointer;
 }
 
-.modal-button.confirm:hover {
- background-color: #d32f2f;
+/* 🏆 Estilo del ranking */
+.ranking-section {
+    background: #ffffffcc;
+    border-radius: 1.2rem;
+    padding: 2rem;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+    backdrop-filter: blur(8px);
+    margin-top: 3rem;
 }
 
+.ranking-table {
+    width: 100%;
+    border-radius: 12px;
+    overflow: hidden;
+}
 
-/* --------------------
-   Responsividad
-   -------------------- */
-@media (max-width: 600px) {
- .ahorcado-container {
- margin: 20px 10px;
- padding: 15px;
- }
+.ranking-table th, .ranking-table td {
+    text-align: center;
+    font-size: 1rem;
+}
 
- .word-display {
- font-size: 2rem;
- letter-spacing: 10px;
- }
-
- .letter-button {
- width: 35px;
- height: 35px;
- font-size: 1rem;
- }
-
-.back-button {
- font-size: 0.8rem;
- padding: 6px 10px;
- }
+.ranking-table tbody tr:hover {
+    background-color: #e0f2fe;
+    transition: background-color 0.2s ease;
 }
