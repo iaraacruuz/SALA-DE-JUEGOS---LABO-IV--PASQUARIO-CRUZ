@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { supabase } from '../../supabase-client';
+import { supabase } from '../../services/supabase-client';
 
 @Component({
   selector: 'app-register',

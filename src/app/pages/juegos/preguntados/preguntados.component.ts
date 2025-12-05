@@ -1,38 +1,37 @@
-import { Component, OnInit } from '@angular/core';
-import { Router, RouterModule } from '@angular/router';
+import { Component, OnInit, signal, WritableSignal } from '@angular/core';
+import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { Question, TriviaService } from '../../../../app/trivia.service';
-import { SupabaseRankingService, GameResult } from '../../../../app/supabase-ranking.service';
+import { CountriesService, Question } from '../../../services/countries.service';
+import { SupabaseRankingService, GameResult } from '../../../services/supabase-ranking.service';
+import { ConfirmationModalComponent } from '../../../shared/confirmation-modal/confirmation-modal.component';
 
 @Component({
   selector: 'app-preguntados',
-  standalone: true,
-  imports: [CommonModule, RouterModule],
   templateUrl: './preguntados.component.html',
   styleUrls: ['./preguntados.component.css']
 })
 export class PreguntadosComponent implements OnInit {
-
-  readonly GAME_NAME = 'preguntados';
-  questions: Question[] = [];
-  currentQuestionIndex = 0;
-  score = 0;
-  isGameOver = false;
-  isLoading = true;
-  isSavingScore = false;
-  currentQuestion: Question | undefined;
-  selectedAnswer: string | null = null;
-  isAnswerLocked = false;
-  mostrarConfirmacionSalir = false;
-
-  gameRanking: GameResult[] = [];
-  isLoadingRanking = false;
-
+  
+  readonly GAME_NAME = 'Preguntados';
+  
+  questions: WritableSignal<Question[]> = signal([]);
+  currentQuestionIndex: WritableSignal<number> = signal(0);
+  score: WritableSignal<number> = signal(0);
+  isGameOver: WritableSignal<boolean> = signal(false);
+  isLoading: WritableSignal<boolean> = signal(true);
+  selectedAnswer: WritableSignal<string | null> = signal(null);
+  isAnswerLocked: WritableSignal<boolean> = signal(false);
+  showResult: WritableSignal<boolean> = signal(false);
+  isCorrect: WritableSignal<boolean> = signal(false);
+  showExitModal: WritableSignal<boolean> = signal(false);
+  
+  gameRanking: WritableSignal<GameResult[]> = signal([]);
+  isLoadingRanking: WritableSignal<boolean> = signal(false);
   constructor(
-    private triviaService: TriviaService,
-    public supabaseRankingService: SupabaseRankingService,
+    private countriesService: CountriesService,
+    public rankingService: SupabaseRankingService,
     private router: Router
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.loadQuestions();
@@ -40,105 +39,120 @@ export class PreguntadosComponent implements OnInit {
   }
 
   async loadQuestions(): Promise<void> {
-    this.isLoading = true;
-    this.isGameOver = false;
-    this.currentQuestionIndex = 0;
-    this.score = 0;
-
+    this.isLoading.set(true);
     try {
-      this.questions = await this.triviaService.getQuestions();
-      if (this.questions && this.questions.length > 0) {
-        this.currentQuestion = this.questions[0];
-      } else {
-        this.currentQuestion = undefined;
-      }
+      this.countriesService.generateQuestions(10).subscribe({
+        next: (questions) => {
+          this.questions.set(questions);
+          this.isLoading.set(false);
+        },
+        error: (error) => {
+          console.error('Error al cargar preguntas:', error);
+          this.questions.set([]);
+          this.isLoading.set(false);
+        }
+      });
     } catch (error) {
-      this.currentQuestion = undefined;
-    } finally {
-      this.isLoading = false;
+      console.error('Error al cargar preguntas:', error);
+      this.questions.set([]);
+      this.isLoading.set(false);
     }
   }
 
   async loadGameRanking(): Promise<void> {
-    this.isLoadingRanking = true;
+    this.isLoadingRanking.set(true);
     try {
-      const results = await this.supabaseRankingService.fetchRankingByGame(this.GAME_NAME, 10);
-      this.gameRanking = results || [];
+      const results = await this.rankingService.fetchRankingByGame(this.GAME_NAME, 10);
+      this.gameRanking.set(results || []);
     } catch (error) {
-      this.gameRanking = [];
+      console.error('Error al cargar ranking:', error);
+      this.gameRanking.set([]);
     } finally {
-      this.isLoadingRanking = false;
+      this.isLoadingRanking.set(false);
     }
   }
 
-  selectAnswer(answer: string): void {
-    if (this.isAnswerLocked || this.isGameOver || !this.currentQuestion) return;
-
-    this.selectedAnswer = answer;
-    this.isAnswerLocked = true;
-
-    setTimeout(() => {
-      this.checkAnswer();
-      this.goToNextQuestion();
-    }, 1500);
+  getCurrentQuestion(): Question | undefined {
+    return this.questions()[this.currentQuestionIndex()];
   }
 
-  checkAnswer(): void {
-    if (this.selectedAnswer === this.currentQuestion!.correctAnswer) this.score++;
+  selectAnswer(countryName: string): void {
+    if (this.isAnswerLocked() || this.isGameOver()) return;
+
+    this.selectedAnswer.set(countryName);
+    this.isAnswerLocked.set(true);
+
+    const currentQuestion = this.getCurrentQuestion();
+    if (currentQuestion) {
+      const correct = countryName === currentQuestion.correctCountry.name;
+      this.isCorrect.set(correct);
+      this.showResult.set(true);
+
+      if (correct) {
+        this.score.update(s => s + 1);
+      }
+
+      setTimeout(() => {
+        this.goToNextQuestion();
+      }, 2000);
+    }
   }
 
   async goToNextQuestion(): Promise<void> {
-    this.currentQuestionIndex++;
-    this.selectedAnswer = null;
-    this.isAnswerLocked = false;
+    this.currentQuestionIndex.update(i => i + 1);
+    this.selectedAnswer.set(null);
+    this.isAnswerLocked.set(false);
+    this.showResult.set(false);
 
-    if (this.currentQuestionIndex < this.questions.length) {
-      this.currentQuestion = this.questions[this.currentQuestionIndex];
-    } else {
-      this.isGameOver = true;
-      this.currentQuestion = undefined;
-      this.isSavingScore = true;
-
-      try {
-        const userId = this.supabaseRankingService.currentUserId();
-        const userEmail = this.supabaseRankingService.currentUserEmail();
-
-        if (userId) {
-          const scoreData: Omit<GameResult, 'id' | 'created_at'> = {
-            user_id: userId,
-            user_email: userEmail || 'anonymous@game.com',
-            game: this.GAME_NAME,
-            score: this.score
-          };
-          await this.supabaseRankingService.saveScore(scoreData);
-          this.loadGameRanking();
-        }
-      } catch (error) {
-      } finally {
-        this.isSavingScore = false;
-      }
+    if (this.currentQuestionIndex() >= this.questions().length) {
+      await this.endGame();
     }
   }
 
-  restartGame(): void {
-    this.loadQuestions();
-    this.loadGameRanking();
-    this.currentQuestionIndex = 0;
-    this.score = 0;
-    this.isGameOver = false;
-    this.selectedAnswer = null;
-    this.isAnswerLocked = false;
-    this.currentQuestion = undefined;
+  async endGame(): Promise<void> {
+    this.isGameOver.set(true);
+
+    try {
+      const userId = this.rankingService.currentUserId();
+      const userEmail = this.rankingService.currentUserEmail();
+
+      if (userId) {
+        const scoreData: Omit<GameResult, 'id' | 'created_at'> = {
+          user_id: userId,
+          user_email: userEmail || 'anonymous@game.com',
+          game: this.GAME_NAME,
+          score: this.score()
+        };
+        await this.rankingService.saveScore(scoreData);
+        await this.loadGameRanking();
+      }
+    } catch (error) {
+      console.error('Error al guardar puntaje:', error);
+    }
   }
 
-  mostrarConfirmacion(): void { this.mostrarConfirmacionSalir = true; }
-  ocultarConfirmacion(): void { this.mostrarConfirmacionSalir = false; }
-  
-  confirmarSalida(): void {
-    this.ocultarConfirmacion();
-    // CLAVE: Usamos '/home' o la ruta raíz principal, para evitar la redirección al login
-    // que ocurre al usar solo [''] dentro de un módulo secundario.
-    this.router.navigate(['/home']); 
+  async restartGame(): Promise<void> {
+    this.currentQuestionIndex.set(0);
+    this.score.set(0);
+    this.isGameOver.set(false);
+    this.selectedAnswer.set(null);
+    this.isAnswerLocked.set(false);
+    this.showResult.set(false);
+    await this.loadQuestions();
+    await this.loadGameRanking();
+  }
+
+  goToHome(): void {
+    this.showExitModal.set(true);
+  }
+
+  confirmExit(): void {
+    this.showExitModal.set(false);
+    this.router.navigate(['/home']);
+  }
+
+  cancelExit(): void {
+    this.showExitModal.set(false);
   }
 
   formatUserDisplay(email: string | null): string {
@@ -150,8 +164,9 @@ export class PreguntadosComponent implements OnInit {
     if (!dateString) return '';
     const date = new Date(dateString);
     return date.toLocaleDateString('es-ES', { 
-        day: '2-digit', 
-        month: 'short' 
+      day: '2-digit', 
+      month: 'short',
+      year: 'numeric'
     });
   }
 }

@@ -6,7 +6,7 @@ export interface ChatMessage {
   id: string;
   user_id: string;
   user_email: string;
-  content: string;
+  message: string; // ✅ Columna correcta de la tabla
   created_at: string;
 }
 
@@ -17,6 +17,7 @@ const CHAT_TABLE = 'chat_messages';
 })
 export class SupabaseChatService {
   private supabaseService = inject(SupabaseService);
+  private realtimeChannel: any = null;
 
   // Signal para los mensajes
   public messages: WritableSignal<ChatMessage[]> = signal([]);
@@ -32,11 +33,12 @@ export class SupabaseChatService {
       } else {
         this.isConnected.set(false);
         this.messages.set([]);
+        this.unsubscribeFromMessages();
       }
     });
   }
 
-  
+  // Carga los mensajes iniciales del chat
   private async fetchInitialMessages() {
     const client = this.supabaseService.supabaseClient;
     try {
@@ -47,43 +49,54 @@ export class SupabaseChatService {
         .limit(50);
 
       if (error) throw error;
-
       this.messages.set(data as ChatMessage[]);
-      this.isConnected.set(true);
     } catch (e) {
       console.error('Error cargando mensajes iniciales:', e);
-      this.isConnected.set(false);
     }
   }
 
- 
+  // Suscribe al canal de tiempo real para recibir nuevos mensajes
   private subscribeToMessages() {
-    const client = this.supabaseService.supabaseClient;
-    const currentUserId = this.supabaseService.getCurrentUser()?.id; // Obtener el ID
+    this.unsubscribeFromMessages();
 
-    client
-      .channel('chat_room')
+    const client = this.supabaseService.supabaseClient;
+
+    this.realtimeChannel = client
+      .channel('public:chat_messages')
       .on(
         'postgres_changes',
-        { event: 'INSERT', schema: 'public', table: CHAT_TABLE },
+        { 
+          event: 'INSERT', 
+          schema: 'public', 
+          table: CHAT_TABLE 
+        },
         (payload) => {
           const newMsg = payload.new as ChatMessage;
+          const exists = this.messages().some(msg => msg.id === newMsg.id);
           
-        
-          if (newMsg.user_id !== currentUserId) {
-             this.messages.update((msgs) => [...msgs, newMsg]);
+          if (!exists) {
+            this.messages.update((msgs) => [...msgs, newMsg]);
           }
         }
       )
       .subscribe((status) => {
         if (status === 'SUBSCRIBED') {
-          console.log('✅ Suscrito al canal de chat');
           this.isConnected.set(true);
+        } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+          this.isConnected.set(false);
         }
       });
   }
 
- 
+  // Desuscribe del canal de tiempo real
+  private unsubscribeFromMessages() {
+    if (this.realtimeChannel) {
+      this.supabaseService.supabaseClient.removeChannel(this.realtimeChannel);
+      this.realtimeChannel = null;
+    }
+  }
+
+  // Envía un nuevo mensaje al chat
   async sendMessage(content: string): Promise<boolean> {
     const user = this.supabaseService.getCurrentUser();
 
@@ -92,28 +105,25 @@ export class SupabaseChatService {
     const messagePayload = {
       user_id: user?.id || 'anonimo',
       user_email: user?.email || 'anonimo@juego.com',
-      content: content.trim(),
+      message: content.trim(),
     };
 
     try {
-   
       const { data, error } = await this.supabaseService.supabaseClient
         .from(CHAT_TABLE)
         .insert([messagePayload])
-        .select('*'); 
+        .select('*');
 
       if (error) throw error;
-
-     
-      if (data && data.length > 0) {
-        const newMsg = data[0] as ChatMessage;
-        this.messages.update((msgs) => [...msgs, newMsg]);
-      }
-
       return true;
     } catch (e) {
-      console.error('Error al enviar el mensaje:', e);
+      console.error('Error al enviar mensaje:', e);
       return false;
     }
+  }
+
+  // Limpia las suscripciones
+  ngOnDestroy() {
+    this.unsubscribeFromMessages();
   }
 }

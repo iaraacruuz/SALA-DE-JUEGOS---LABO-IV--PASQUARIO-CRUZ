@@ -1,113 +1,114 @@
-<div class="full-screen-container">
-    <div class="game-container">
+<div class="container-preguntados">
+  <button (click)="goToHome()" class="btn-volver">
+    <span>{{ isGameOver() ? '🔄' : '←' }}</span>
+    {{ isGameOver() ? 'Reiniciar' : 'Volver' }}
+  </button>
 
-        <button (click)="mostrarConfirmacion()" class="back-button">
-            <i class="fas fa-home"></i> ⬅️ Volver a Home
-        </button>
+  <app-confirmation-modal
+    [isVisible]="showExitModal()"
+    [title]="'¿Salir del juego?'"
+    [message]="'Se perderá el progreso actual. ¿Estás seguro que querés volver al inicio?'"
+    [confirmText]="'Sí, salir'"
+    [cancelText]="'Cancelar'"
+    (confirm)="confirmExit()"
+    (cancel)="cancelExit()">
+  </app-confirmation-modal>
 
-        <header>
-            <h1 class="text-3xl font-bold text-center text-title">Juego de Preguntados</h1>
-            <p class="text-center text-secondary">Responde las preguntas de cultura general.</p>
-        </header>
+  <div *ngIf="isLoading()" class="loading-container">
+    <div class="loading-spinner"></div>
+    <p>Cargando preguntas...</p>
+  </div>
 
-        <div *ngIf="mostrarConfirmacionSalir" class="confirmation-modal">
-            <div class="modal-content">
-                <h3>¿Estás seguro de que quieres salir?</h3>
-                <p>Perderás tu progreso actual.</p>
-                <button (click)="confirmarSalida()" class="btn-confirm">Sí, salir</button>
-                <button (click)="ocultarConfirmacion()" class="btn-cancel">Cancelar</button>
-            </div>
+  <div *ngIf="!isLoading()" class="game-wrapper">
+    
+    <div class="header">
+      <h1 class="titulo">¿De qué país es esta bandera? 🌎</h1>
+      <div class="progress-bar">
+        <div class="progress-label">
+          <span>Pregunta {{ currentQuestionIndex() + 1 }} de {{ questions().length }}</span>
+          <span class="score">Puntos: {{ score() }}</span>
         </div>
-
-        <div class="grid-layout">
-
-            <div class="main-game-column">
-                <section class="game-info">
-                    <div class="score-box">Puntuación: <span class="score-value">{{ score }}</span></div>
-                    <div *ngIf="questions.length > 0 && !isGameOver" class="question-count">
-                        Pregunta {{ currentQuestionIndex + 1 }} / {{ questions.length }}
-                    </div>
-                </section>
-
-                <main class="quiz-area">
-
-                    <div *ngIf="isLoading" class="loading-message">
-                        Cargando preguntas, por favor espera...
-                    </div>
-
-                    <div *ngIf="isGameOver && !isSavingScore && !isLoading" class="game-over-card">
-                        <h2>¡Juego Terminado!</h2>
-                        <p>Tu puntuación final es: <span class="final-score">{{ score }}</span> / {{ questions.length }}</p>
-                        <p *ngIf="isSavingScore">Guardando tu puntuación...</p>
-                        <p *ngIf="!isSavingScore">¡Revisa el ranking para ver tu posición!</p>
-                        <button (click)="restartGame()" class="btn-restart">Volver a Jugar</button>
-                    </div>
-
-                    <div *ngIf="currentQuestion && !isGameOver && !isLoading" class="question-card">
-
-                        <div class="category-tag">{{ currentQuestion.category || 'Cultura General' }}</div>
-                        <h3 class="question-text">{{ currentQuestion.question }}</h3>
-
-                        <div class="options-grid">
-                            <button *ngFor="let option of currentQuestion.options"
-                                (click)="selectAnswer(option)"
-                                [disabled]="isAnswerLocked"
-                                class="option-button"
-                                [class.selected]="selectedAnswer === option && !isAnswerLocked"
-                                [class.correct]="isAnswerLocked && option === currentQuestion.correctAnswer"
-                                [class.incorrect]="isAnswerLocked && selectedAnswer === option && selectedAnswer !== currentQuestion.correctAnswer">
-                                {{ option }}
-                            </button>
-                        </div>
-
-                        <div *ngIf="isAnswerLocked" class="feedback-message"
-                            [class.correct]="selectedAnswer === currentQuestion.correctAnswer"
-                            [class.incorrect]="selectedAnswer !== currentQuestion.correctAnswer">
-                            <span *ngIf="selectedAnswer === currentQuestion.correctAnswer">🥳 ¡Correcto!</span>
-                            <span *ngIf="selectedAnswer !== currentQuestion.correctAnswer">
-                                😔 ¡Incorrecto! La correcta: <strong>{{ currentQuestion.correctAnswer }}</strong>
-                            </span>
-                        </div>
-                    </div>
-
-                    <div *ngIf="!isLoading && questions.length === 0" class="no-questions-message">
-                        No se pudieron cargar las preguntas. Intenta de nuevo más tarde.
-                        <button (click)="loadQuestions()" class="btn-retry">Reintentar Carga</button>
-                    </div>
-
-                </main>
-            </div>
-
-            <div class="ranking-column">
-                <h2 class="ranking-title">🏆 Top 10 Ranking</h2>
-
-                <div *ngIf="isLoadingRanking || supabaseRankingService.isLoading" class="ranking-loading">
-                    Cargando los mejores puntajes...
-                </div>
-
-                <div *ngIf="!isLoadingRanking && gameRanking.length === 0" class="ranking-empty">
-                    ¡Sé el primero en el ranking!
-                </div>
-
-                <div *ngIf="!isLoadingRanking && gameRanking.length > 0">
-                    <div class="ranking-header">
-                        <span class="header-pos">#</span>
-                        <span class="header-user">Usuario</span>
-                        <span class="header-score">Puntaje</span>
-                        <span class="header-date">Fecha</span>
-                    </div>
-
-                    <ul class="ranking-list">
-                        <li *ngFor="let result of gameRanking; let i = index" class="ranking-entry"
-                            [ngClass]="{ 'gold': i===0, 'silver': i===1, 'bronze': i===2 }">
-                            <span class="position">{{ i + 1 }}</span>
-                            <span class="user-id-short">{{ formatUserDisplay(result.user_email) }}</span>
-                            <span class="score-rank">{{ result.score }}</span>
-                            <span class="game-date">{{ formatRankingDate(result.created_at) }}</span>
-                        </li>
-                    </ul>
-                </div>
-            </div>
+        <div class="progress-track">
+          <div class="progress-fill" 
+               [style.width.%]="((currentQuestionIndex() + 1) / questions().length) * 100"></div>
         </div>
+      </div>
     </div>
+
+    <div *ngIf="!isGameOver() && questions().length === 0" class="error-container">
+      <h2>⚠️ No se pudieron cargar las preguntas</h2>
+      <p>Intenta recargar la página o vuelve al inicio</p>
+    </div>
+
+    <div *ngIf="!isGameOver() && getCurrentQuestion() as question" class="question-container">
+      
+      <div class="actor-image-container">
+        <img [src]="question.imageUrl" 
+             [alt]="'Bandera de ' + question.correctCountry.name"
+             class="actor-image">
+      </div>
+
+      <div *ngIf="showResult()" class="result-message"
+           [class.correct]="isCorrect()"
+           [class.incorrect]="!isCorrect()">
+        <span *ngIf="isCorrect()">✅ ¡Correcto! Es {{ question.correctCountry.name }}</span>
+        <span *ngIf="!isCorrect()">❌ Incorrecto. Era {{ question.correctCountry.name }}</span>
+      </div>
+
+      <div class="options-container">
+        <button *ngFor="let option of question.options"
+                (click)="selectAnswer(option)"
+                [disabled]="isAnswerLocked()"
+                [class.selected]="selectedAnswer() === option"
+                [class.correct]="showResult() && option === question.correctCountry.name"
+                [class.incorrect]="showResult() && selectedAnswer() === option && option !== question.correctCountry.name"
+                [class.disabled]="isAnswerLocked()"
+                class="option-button">
+          {{ option }}
+        </button>
+      </div>
+
+    </div>
+
+    <div *ngIf="isGameOver()" class="game-over-container">
+      <div class="game-over-card">
+        <h2>¡Juego Terminado! 🎉</h2>
+        <div class="final-score">
+          <span class="score-label">Tu Puntuación</span>
+          <span class="score-value">{{ score() }} / {{ questions().length }}</span>
+          <span class="score-percentage">{{ (score() / questions().length * 100).toFixed(0) }}% Correcto</span>
+        </div>
+        <button (click)="restartGame()" class="btn-restart">
+          🔄 Jugar de Nuevo
+        </button>
+      </div>
+    </div>
+
+    <div class="ranking-container">
+      <h3 class="ranking-titulo">🏆 Top 10 Mejores Puntajes</h3>
+      
+      <div *ngIf="isLoadingRanking()" class="ranking-loading">
+        <div class="loading-spinner small"></div>
+        <p>Cargando ranking...</p>
+      </div>
+
+      <div *ngIf="!isLoadingRanking() && gameRanking().length > 0" class="ranking-grid">
+        <div *ngFor="let rank of gameRanking(); let i = index" 
+             class="ranking-item"
+             [class.primero]="i === 0"
+             [class.segundo]="i === 1"
+             [class.tercero]="i === 2">
+          <span class="posicion">{{ i + 1 }}º</span>
+          <span class="usuario">{{ formatUserDisplay(rank.user_email) }}</span>
+          <span class="puntos">{{ rank.score }} pts</span>
+          <span class="fecha">{{ formatRankingDate(rank.created_at) }}</span>
+        </div>
+      </div>
+
+      <div *ngIf="!isLoadingRanking() && gameRanking().length === 0" class="sin-ranking">
+        <p>No hay ranking disponible aún</p>
+      </div>
+    </div>
+
+  </div>
 </div>

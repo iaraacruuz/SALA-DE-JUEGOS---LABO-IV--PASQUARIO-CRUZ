@@ -1,96 +1,110 @@
-<div class="game-page-container">
-  <div class="game-card-container">
-    <div class="game-header">
-      <a routerLink="/home" class="btn-back">← Volver</a>
-      <h2>Mayor o Menor</h2>
+<div class="container-mayor-menor">
+  <!-- Botón Volver -->
+  <button (click)="restartGame()" class="btn-volver">
+    <span>{{ isGameOver() ? '🔄' : '←' }}</span>
+    {{ isGameOver() ? 'Reiniciar' : 'Volver' }}
+  </button>
+
+  <!-- Contenido Principal -->
+  <div class="game-wrapper">
+    
+    <!-- Título -->
+    <h1 class="titulo">Mayor o Menor 🎴</h1>
+    
+    <!-- Puntaje -->
+    <div class="score-display">
+      <span class="score-label">Puntuación</span>
+      <span class="score-value">{{ score() }}</span>
     </div>
 
-    <p class="user-info">Usuario: {{ formatUserDisplay(userEmail()) }}</p>
-
-    <ng-container *ngIf="isRankingLoading() && !isGameOver(); else gameReady">
-      <div class="loading-data">Cargando datos...</div>
-    </ng-container>
-
-    <ng-template #gameReady>
-      <div *ngIf="isGameOver()" class="game-over-message">
-        <h3>¡Fin del Juego!</h3>
-        <p>Tu puntuación final es: <span class="final-score-value">{{ score() }}</span></p>
-        <button (click)="restartGame()" class="btn-action btn-mayor">Volver a Jugar</button>
+    <!-- Área de Cartas -->
+    <div class="cards-area">
+      
+      <!-- Carta Actual -->
+      <div class="card-container">
+        <div class="card-label">Carta Actual</div>
+        <div class="carta" [class.red]="currentCard.color === 'red'" [class.black]="currentCard.color === 'black'">
+          <div class="card-value">{{ getCardValueDisplay(currentCard.value) }}</div>
+          <div class="card-suit">{{ currentCard.suit }}</div>
+        </div>
       </div>
 
-      <ng-container *ngIf="!isGameOver()">
-        <div class="score-controls">
-          <p class="score-display">Puntaje: <span class="score-value">{{ score() }}</span></p>
-          <button (click)="restartGame()" class="btn-control">Reiniciar</button>
+      <!-- Vs Indicator -->
+      <div class="vs-indicator">VS</div>
+
+      <!-- Próxima Carta -->
+      <div class="card-container">
+        <div class="card-label">Próxima Carta</div>
+        <div *ngIf="!nextCard && !isGameOver()" class="carta carta-oculta">
+          <div class="card-back">?</div>
         </div>
-
-        <div class="card-area">
-          <div class="card" [ngClass]="{'card-red': currentCard.color === 'red'}">
-            <span class="card-value top-left">{{ getCardValueDisplay(currentCard.value) }}</span>
-            <span class="card-suit">{{ currentCard.suit }}</span>
-            <span class="card-value bottom-right">{{ getCardValueDisplay(currentCard.value) }}</span>
-          </div>
-
-          <div class="prediction-icon">
-            <span class="icon-arrow">?</span>
-            <p>¿Será?</p>
-          </div>
-
-          <div *ngIf="nextCard; else cardHidden" 
-               class="card" 
-               [ngClass]="{'card-red': nextCard.color === 'red', 'result-correct': guessResult === 'correct', 'result-incorrect': guessResult === 'incorrect'}">
-            <span class="card-value top-left">{{ getCardValueDisplay(nextCard.value) }}</span>
-            <span class="card-suit">{{ nextCard.suit }}</span>
-            <span class="card-value bottom-right">{{ getCardValueDisplay(nextCard.value) }}</span>
-          </div>
-          
-          <ng-template #cardHidden>
-            <div class="card next-card card-hidden">
-              <span class="question-mark">?</span>
-            </div>
-          </ng-template>
-
+        <div *ngIf="nextCard" class="carta" 
+             [class.red]="nextCard.color === 'red'" 
+             [class.black]="nextCard.color === 'black'"
+             [class.carta-correcta]="guessResult === 'correct'"
+             [class.carta-incorrecta]="guessResult === 'incorrect'">
+          <div class="card-value">{{ getCardValueDisplay(nextCard.value) }}</div>
+          <div class="card-suit">{{ nextCard.suit }}</div>
         </div>
-        
-        <div *ngIf="isProcessingGuess()" 
-             class="feedback-message"
-             [ngClass]="{'correct': guessResult === 'correct', 'incorrect': guessResult === 'incorrect'}">
-             {{ guessResult === 'correct' ? '¡Correcto! Siguiente ronda en 1.5s...' : '¡INCORRECTO! Fin del juego.' }}
+        <div *ngIf="isGameOver() && !nextCard" class="carta game-over-card">
+          <div class="game-over-text">😢</div>
         </div>
+      </div>
 
-        <div class="action-buttons">
-          <button (click)="handleGuess(true)" class="btn-action btn-mayor" [disabled]="isProcessingGuess()">Mayor</button>
-          <button (click)="handleGuess(false)" class="btn-action btn-menor" [disabled]="isProcessingGuess()">Menor</button>
+    </div>
+
+    <!-- Mensaje de Resultado -->
+    <div *ngIf="guessResult && !isGameOver()" class="resultado-mensaje" 
+         [class.correcto]="guessResult === 'correct'"
+         [class.incorrecto]="guessResult === 'incorrect'">
+      {{ guessResult === 'correct' ? '✅ ¡Correcto! +1 punto' : '❌ Incorrecto' }}
+    </div>
+
+    <!-- Mensaje Game Over -->
+    <div *ngIf="isGameOver()" class="game-over-box">
+      <h2>¡Juego Terminado!</h2>
+      <p>Tu puntuación final: <strong>{{ score() }}</strong></p>
+      <button (click)="restartGame()" class="btn-reiniciar">🔄 Jugar de Nuevo</button>
+    </div>
+
+    <!-- Botones de Decisión -->
+    <div *ngIf="!isGameOver()" class="botones-decision">
+      <button (click)="handleGuess(false)" 
+              [disabled]="isProcessingGuess()"
+              class="btn-decision btn-menor">
+        <span class="btn-icon">⬇️</span>
+        <span class="btn-text">MENOR</span>
+      </button>
+      
+      <button (click)="handleGuess(true)" 
+              [disabled]="isProcessingGuess()"
+              class="btn-decision btn-mayor">
+        <span class="btn-icon">⬆️</span>
+        <span class="btn-text">MAYOR</span>
+      </button>
+    </div>
+
+    <!-- Ranking -->
+    <div class="ranking-container">
+      <h3 class="ranking-titulo">🏆 Top 10</h3>
+      
+      <div *ngIf="gameRanking().length > 0; else sinRanking" class="ranking-grid">
+        <div *ngFor="let rank of gameRanking(); let i = index" 
+             class="ranking-item"
+             [class.primero]="i === 0"
+             [class.segundo]="i === 1"
+             [class.tercero]="i === 2">
+          <span class="posicion">{{ i + 1 }}º</span>
+          <span class="usuario">{{ formatUserDisplay(rank.user_email) }}</span>
+          <span class="puntos">{{ rank.score }} pts</span>
+          <span class="fecha">{{ formatRankingDate(rank.created_at) }}</span>
         </div>
-      </ng-container>
+      </div>
 
-    </ng-template>
-  </div>
+      <ng-template #sinRanking>
+        <p class="sin-ranking">No hay ranking disponible</p>
+      </ng-template>
+    </div>
 
-  <div class="ranking-section">
-    <h3>🏆 Ranking (Mayor o Menor)</h3>
-    
-    <div *ngIf="isRankingLoading()" class="loading-ranking">Cargando Ranking...</div>
-
-    <table class="ranking-table" *ngIf="!isRankingLoading() && gameRanking().length > 0">
-        <thead>
-            <tr>
-                <th>#</th>
-                <th>Usuario</th>
-                <th>Puntaje</th>
-                <th>Fecha</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr *ngFor="let entry of gameRanking(); let i = index">
-                <td>{{ i + 1 }}</td>
-                <td>{{ formatUserDisplay(entry.user_email) }}</td>
-                <td>{{ entry.score }}</td>
-                <td>{{ formatRankingDate(entry.created_at) }}</td>
-            </tr>
-        </tbody>
-    </table>
-    
-    <p class="empty-ranking" *ngIf="!isRankingLoading() && gameRanking().length === 0">¡Sé el primero en el ranking!</p>
   </div>
 </div>

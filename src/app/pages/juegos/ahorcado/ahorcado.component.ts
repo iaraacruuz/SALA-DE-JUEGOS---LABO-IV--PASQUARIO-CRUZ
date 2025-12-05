@@ -1,20 +1,18 @@
 import { ChangeDetectionStrategy, Component, signal, computed, inject, OnInit } from '@angular/core';
 import { CommonModule, NgClass } from '@angular/common';
 import { Router } from '@angular/router';
-import { SupabaseService } from '../../../../app/supabase.service';
-import { SupabaseRankingService, GameResult } from '../../../../app/supabase-ranking.service';
+import { SupabaseService } from '../../../services/supabase.service';
+import { SupabaseRankingService, GameResult } from '../../../services/supabase-ranking.service';
 
 export interface RankingResult {
   user_id: string;
   user_email: string;
   total_score: number;
+  created_at?: string;
 }
 
 @Component({
   selector: 'app-ahorcado',
-  standalone: true,
-  imports: [CommonModule, NgClass],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './ahorcado.component.html',
   styleUrls: ['./ahorcado.component.css'],
 })
@@ -132,7 +130,8 @@ export class AhorcadoComponent implements OnInit {
       const ranking: RankingResult[] = data.map(d => ({
         user_id: d.user_id,
         user_email: d.user_email,
-        total_score: d.score
+        total_score: d.score,
+        created_at: d.created_at
       }));
       // Forzamos actualización de la señal
       this.rankingTop3.set([...ranking]); 
@@ -142,6 +141,21 @@ export class AhorcadoComponent implements OnInit {
     console.error('Error al cargar el ranking del ahorcado:', error);
   }
 }
+
+ formatUserDisplay(email: string | null): string {
+   if (!email || email === 'anonymous@game.com') return 'Anónimo';
+   return email.split('@')[0];
+ }
+
+ formatRankingDate(dateString: string | undefined): string {
+   if (!dateString) return '';
+   const date = new Date(dateString);
+   return date.toLocaleDateString('es-ES', { 
+     day: '2-digit', 
+     month: 'short',
+     year: 'numeric'
+   });
+ }
 
   mostrarConfirmacion(): void {
   if (!this.juegoTerminado()) {
@@ -158,8 +172,7 @@ export class AhorcadoComponent implements OnInit {
   }
 
  confirmarSalida(): void {
-  this.ocultarConfirmacion();
-  // Cambiar la ruta a '/' para ir al home
-  this.router.navigate(['/']);
+  this.mostrarConfirmacionSalir.set(false);
+  this.router.navigate(['/home']);
 }
 }

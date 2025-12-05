@@ -1,25 +1,54 @@
 <div class="quien-soy-container">
-    <h2>Quién Soy</h2>
+    <div class="quien-soy-card">
+        <h2>Quién Soy</h2>
 
-    <img src="assets/IMG_6844.JPG" alt="Foto del alumno"> 
+        <img src="assets/IMG_6844.JPG" alt="Foto del alumno"> 
 
-    <p><strong>Nombre:</strong> Iara Zoe Pasquario Cruz</p>
-    <p><strong>Carrera:</strong> Tecnicatura Universitaria en Programación</p>
-    <p><strong>Legajo:</strong> 114541</p>
+        <p><strong>Nombre:</strong> Iara Zoe Pasquario Cruz</p>
+        <p><strong>Carrera:</strong> Tecnicatura Universitaria en Programación</p>
+        <p><strong>Legajo:</strong> 114541</p>
 
-    
-    <h3>Mi Juego Propio</h3>
-    <div class="juego-propio">
-        <p>
-            Mi juego se llama <strong>“Adivina el Número”</strong>. 
-            Consiste en que la computadora elige un número al azar, y el jugador tiene que adivinarlo en la menor cantidad de intentos posible.
-        </p>
-        <p>
-            Es un juego de logica y práctica, ideal para poner a prueba la intuicion y apciencia dle jugador. Lo pense porque siempre me costo mucho matematica.
-        </p>
+        
+        <h3>Mi Juego Propio: Calculadora Rápida 🧮</h3>
+        <div class="juego-propio">
+            <h4>📝 Descripción del Juego</h4>
+            <p>
+                <strong>"Calculadora Rápida"</strong> es un juego de lógica matemática donde debes llegar 
+                a un número objetivo usando operaciones matemáticas básicas (+, -, ×) de forma estratégica.
+            </p>
+            
+            <h4>🎮 Cómo Jugar</h4>
+            <ol style="text-align: left; max-width: 600px; margin: 10px auto;">
+                <li><strong>Inicio:</strong> El juego te muestra un número objetivo aleatorio que debes alcanzar.</li>
+                <li><strong>Número actual:</strong> Comienzas desde 0 (cero).</li>
+                <li><strong>Operaciones disponibles:</strong> Tienes 3 botones con valores aleatorios que puedes:
+                    <ul>
+                        <li>Sumar (+) al número actual</li>
+                        <li>Restar (-) del número actual</li>
+                        <li>Multiplicar (×) con el número actual</li>
+                    </ul>
+                </li>
+                <li><strong>Objetivo:</strong> Llegar exactamente al número objetivo en la menor cantidad de movimientos.</li>
+                <li><strong>Puntaje:</strong> Se calcula según qué tan eficiente fuiste (menos movimientos = más puntos).</li>
+            </ol>
+
+            <h4>💡 Estrategia</h4>
+            <p>
+                Piensa antes de hacer clic. Si el objetivo es 50 y tienes los números 5, 10 y 2, 
+                es mejor usar 10 + 10 + 10 + 10 + 10 (5 movimientos) que 2 + 2 + 2... (25 movimientos). 
+                La multiplicación puede ser tu mejor aliada para números grandes.
+            </p>
+
+            <h4>🎯 ¿Por qué lo creé?</h4>
+            <p>
+                Desarrollé este juego porque siempre me costó mucho matemática, y quería crear algo divertido 
+                que ayude a mejorar el cálculo mental y el pensamiento estratégico de forma entretenida.
+                Además, refuerza las operaciones básicas de una manera dinámica y desafiante.
+            </p>
+        </div>
+
+        <a [routerLink]="['/home']" class="btn-home">
+            Volver a Inicio
+        </a>
     </div>
-
-    <a [routerLink]="['/home']" class="btn-home">
-        Volver a Inicio
-    </a>
 </div>

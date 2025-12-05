@@ -1,110 +1,142 @@
-<div class="ahorcado-container">
+<div class="container-ahorcado">
+  <!-- Botón Volver -->
+  <button (click)="mostrarConfirmacion()" class="btn-volver">
+    <span>{{ juegoTerminado() ? '🔄' : '←' }}</span>
+    {{ juegoTerminado() ? 'Reiniciar' : 'Volver' }}
+  </button>
 
-  <button (click)="mostrarConfirmacion()" 
-        class="back-button bg-indigo-600 text-white font-semibold py-2 px-4 rounded-full shadow-xl fixed top-4 left-4 z-20 hover:bg-indigo-700 transition">
-  <span class="mr-2">{{ juegoTerminado() ? '🔄' : '⬅️' }}</span>
-  {{ juegoTerminado() ? 'Reiniciar' : 'Volver a Home' }}
-</button>
-<div *ngIf="mostrarConfirmacionSalir()" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-  <div class="bg-white rounded-xl shadow-2xl p-8 max-w-sm text-center">
-    <p class="mb-6 text-lg font-semibold">¿Seguro que quieres salir?</p>
-    <div class="flex justify-around">
-      <button (click)="confirmarSalida()" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg font-semibold">Sí</button>
-      <button (click)="ocultarConfirmacion()" class="bg-gray-300 hover:bg-gray-400 text-gray-800 px-4 py-2 rounded-lg font-semibold">No</button>
-    </div>
-  </div>
-</div>
+  <!-- Modal Confirmación -->
+  <app-confirmation-modal
+    [isVisible]="mostrarConfirmacionSalir()"
+    [title]="'¿Salir del juego?'"
+    [message]="'Se perderá el progreso actual. ¿Estás seguro que querés volver al inicio?'"
+    [confirmText]="'Sí, salir'"
+    [cancelText]="'Cancelar'"
+    (confirm)="confirmarSalida()"
+    (cancel)="ocultarConfirmacion()">
+  </app-confirmation-modal>
 
-
-
-  <!-- Header del juego -->
-  <header class="text-center pt-20 pb-4">
-    <h1 class="text-5xl font-extrabold text-blue-800 mb-2 tracking-tight">El Ahorcado de Angular 🚀</h1>
-    <p class="text-gray-600 mb-8 font-light italic">
-      Intenta adivinar la palabra secreta (Relacionada con desarrollo web).
-    </p>
-  </header>
-
-  <!-- Área del juego -->
-  <section class="game-area flex flex-col md:flex-row items-center justify-center gap-10 p-4">
-
-    <!-- Dibujos del ahorcado -->
-    <div class="hangman-display w-full max-w-[220px] h-[220px] bg-white rounded-xl shadow-2xl border-4 border-gray-300">
-      <svg viewBox="0 0 100 100" class="hangman-svg w-full h-full">
-        <line x1="10" y1="90" x2="90" y2="90" class="structure-line" />
-        <line x1="20" y1="90" x2="20" y2="10" class="structure-line" />
-        <line x1="20" y1="10" x2="60" y2="10" class="structure-line" />
-        <line x1="60" y1="10" x2="60" y2="20" class="structure-line" />
-
-        <circle *ngIf="intentosFallidos() > 0" cx="60" cy="30" r="10" class="body-part head" />
-        <line *ngIf="intentosFallidos() > 1" x1="60" y1="40" x2="60" y2="65" class="body-part" />
-        <line *ngIf="intentosFallidos() > 2" x1="60" y1="45" x2="45" y2="55" class="body-part" />
-        <line *ngIf="intentosFallidos() > 3" x1="60" y1="45" x2="75" y2="55" class="body-part" />
-        <line *ngIf="intentosFallidos() > 4" x1="60" y1="65" x2="45" y2="75" class="body-part" />
-        <line *ngIf="intentosFallidos() > 5" x1="60" y1="65" x2="75" y2="75" class="body-part" />
-      </svg>
-    </div>
-
-    <!-- Palabra y errores -->
-    <div class="word-info w-full md:w-1/2 text-center md:text-left">
-      <div class="word-display text-5xl sm:text-7xl font-mono font-black tracking-widest text-blue-900 mb-6 border-b-4 border-dashed border-gray-300 pb-2">
-        {{ palabraActual() }}
+  <!-- Contenido Principal -->
+  <div class="game-wrapper">
+    
+    <!-- Título -->
+    <h1 class="titulo">El Ahorcado 🎯</h1>
+    
+    <!-- Área del Juego -->
+    <div class="game-area">
+      
+      <!-- Columna Izquierda: Ahorcado -->
+      <div class="ahorcado-box">
+        <svg viewBox="0 0 100 100" class="ahorcado-svg">
+          <!-- Estructura -->
+          <line x1="10" y1="90" x2="90" y2="90" class="estructura" />
+          <line x1="20" y1="90" x2="20" y2="10" class="estructura" />
+          <line x1="20" y1="10" x2="60" y2="10" class="estructura" />
+          <line x1="60" y1="10" x2="60" y2="20" class="estructura" />
+          <!-- Partes del cuerpo -->
+          <circle *ngIf="intentosFallidos() > 0" cx="60" cy="30" r="10" class="parte-cuerpo cabeza" />
+          <line *ngIf="intentosFallidos() > 1" x1="60" y1="40" x2="60" y2="65" class="parte-cuerpo" />
+          <line *ngIf="intentosFallidos() > 2" x1="60" y1="45" x2="45" y2="55" class="parte-cuerpo" />
+          <line *ngIf="intentosFallidos() > 3" x1="60" y1="45" x2="75" y2="55" class="parte-cuerpo" />
+          <line *ngIf="intentosFallidos() > 4" x1="60" y1="65" x2="45" y2="80" class="parte-cuerpo" />
+          <line *ngIf="intentosFallidos() > 5" x1="60" y1="65" x2="75" y2="80" class="parte-cuerpo" />
+        </svg>
+        
+        <!-- Contador errores -->
+        <div class="contador-errores">
+          <span class="numero-errores">{{ intentosFallidos() }}</span> / {{ intentosMaximos }}
+        </div>
       </div>
 
-      <p class="text-xl font-semibold text-gray-700">
-        Intentos Fallidos:
-        <span class="text-red-600 font-extrabold text-2xl ml-1">{{ intentosFallidos() }}</span> / {{ intentosMaximos }}
-      </p>
+      <!-- Columna Derecha: Palabra y Info -->
+      <div class="palabra-box">
+        <!-- Palabra -->
+        <div class="palabra-display">
+          {{ palabraActual() }}
+        </div>
+        
+        <!-- Letras erradas -->
+        <div *ngIf="letrasErradas().size > 0" class="errores-box">
+          <span class="error-label">Errores:</span>
+          <span class="letras-erradas">{{ letrasErradasDisplay }}</span>
+        </div>
 
-      <p *ngIf="letrasErradas().size > 0" class="text-base mt-3 text-red-500 font-medium">
-        ❌ Errores: <span class="font-mono text-lg">{{ letrasErradasDisplay }}</span>
-      </p>
+        <!-- Mensaje Final -->
+        <div *ngIf="juegoTerminado()" class="mensaje-final" [class.ganaste]="haGanado()" [class.perdiste]="!haGanado()">
+          <div class="mensaje-texto">
+            {{ haGanado() ? '🎉 ¡GANASTE!' : '😢 PERDISTE' }}
+          </div>
+          <div *ngIf="!haGanado()" class="palabra-correcta">
+            La palabra era: <strong>{{ palabraSecreta() }}</strong>
+          </div>
+        </div>
+      </div>
+
     </div>
 
-  </section>
-
-  <!-- Teclado -->
-  <section class="keyboard mt-12 mx-auto max-w-4xl p-4">
-    <div class="grid grid-cols-10 sm:grid-cols-11 md:grid-cols-13 gap-1.5 p-3 rounded-xl shadow-lg bg-white/95">
-      <button *ngFor="let letra of abecedario"
-              (click)="adivinarLetra(letra)"
-              [disabled]="esLetraUsada(letra) || juegoTerminado()"
-              [ngClass]="{
-                'bg-green-500 hover:bg-green-600 text-white shadow-green': letrasAdivinadas().has(letra),
-                'bg-red-500 hover:bg-red-600 text-white shadow-red': letrasErradas().has(letra),
-                'bg-gray-200 hover:bg-gray-300 text-gray-800 shadow-normal': !esLetraUsada(letra) && !juegoTerminado(),
-                'opacity-50 cursor-not-allowed': esLetraUsada(letra) || juegoTerminado()
-              }"
-              class="letter-button rounded-md font-bold text-sm uppercase transition-all duration-150 transform hover:scale-[1.05]">
-        {{ letra }}
-      </button>
+    <!-- Teclado -->
+    <div class="teclado">
+      <!-- Fila 1 -->
+      <div class="fila-teclado">
+        <button *ngFor="let letra of ['Q','W','E','R','T','Y','U','I','O','P']"
+                (click)="adivinarLetra(letra)"
+                [disabled]="esLetraUsada(letra) || juegoTerminado()"
+                [class.correcta]="letrasAdivinadas().has(letra)"
+                [class.incorrecta]="letrasErradas().has(letra)"
+                [class.deshabilitada]="esLetraUsada(letra) || juegoTerminado()"
+                class="tecla">
+          {{ letra }}
+        </button>
+      </div>
+      
+      <!-- Fila 2 -->
+      <div class="fila-teclado">
+        <button *ngFor="let letra of ['A','S','D','F','G','H','J','K','L','Ñ']"
+                (click)="adivinarLetra(letra)"
+                [disabled]="esLetraUsada(letra) || juegoTerminado()"
+                [class.correcta]="letrasAdivinadas().has(letra)"
+                [class.incorrecta]="letrasErradas().has(letra)"
+                [class.deshabilitada]="esLetraUsada(letra) || juegoTerminado()"
+                class="tecla">
+          {{ letra }}
+        </button>
+      </div>
+      
+      <!-- Fila 3 -->
+      <div class="fila-teclado">
+        <button *ngFor="let letra of ['Z','X','C','V','B','N','M']"
+                (click)="adivinarLetra(letra)"
+                [disabled]="esLetraUsada(letra) || juegoTerminado()"
+                [class.correcta]="letrasAdivinadas().has(letra)"
+                [class.incorrecta]="letrasErradas().has(letra)"
+                [class.deshabilitada]="esLetraUsada(letra) || juegoTerminado()"
+                class="tecla">
+          {{ letra }}
+        </button>
+      </div>
     </div>
-  </section>
 
-  <!-- Mensaje final -->
-  <p *ngIf="mensajeJuego()" class="text-center text-2xl font-bold text-green-700 mt-6">{{ mensajeJuego() }}</p>
-<section class="ranking-section mx-auto max-w-lg mt-12">
-  <h2 class="text-2xl font-bold text-blue-700 mb-4 text-center">🏆 Top 3 Ganadores</h2>
+    <!-- Ranking -->
+    <div class="ranking-container">
+      <h3 class="ranking-titulo">🏆 Top 3</h3>
+      
+      <div *ngIf="rankingTop3().length > 0; else sinRanking" class="ranking-grid">
+        <div *ngFor="let rank of rankingTop3(); let i = index" 
+             class="ranking-item"
+             [class.primero]="i === 0"
+             [class.segundo]="i === 1"
+             [class.tercero]="i === 2">
+          <span class="posicion">{{ i + 1 }}º</span>
+          <span class="usuario">{{ formatUserDisplay(rank.user_email) }}</span>
+          <span class="puntos">{{ rank.total_score }} pts</span>
+          <span class="fecha">{{ formatRankingDate(rank.created_at) }}</span>
+        </div>
+      </div>
 
-  <table *ngIf="rankingTop3().length > 0; else sinRanking" class="ranking-table w-full border-collapse text-center">
-    <thead>
-      <tr class="bg-blue-600 text-white">
-        <th class="p-3 rounded-tl-lg">Posición</th>
-        <th class="p-3">Email del Jugador</th>
-        <th class="p-3 rounded-tr-lg">Victorias</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let item of rankingTop3(); let i = index"
-          [ngClass]="{'bg-yellow-100 font-bold': i === 0, 'bg-gray-50': i > 0 && i % 2 === 0, 'bg-white': i % 2 !== 0}">
-        <td class="p-3 text-lg">{{ i + 1 }}</td>
-        <td class="p-3 text-sm text-gray-700">{{ item.user_email }}</td>
-        <td class="p-3 text-lg font-semibold text-blue-800">{{ item.total_score }}</td>
-      </tr>
-    </tbody>
-  </table>
+      <ng-template #sinRanking>
+        <p class="sin-ranking">No hay ranking disponible</p>
+      </ng-template>
+    </div>
 
-  <ng-template #sinRanking>
-    <p class="text-center text-gray-500 mt-2">Aún no hay resultados</p>
-  </ng-template>
-</section>
+  </div>
+</div>

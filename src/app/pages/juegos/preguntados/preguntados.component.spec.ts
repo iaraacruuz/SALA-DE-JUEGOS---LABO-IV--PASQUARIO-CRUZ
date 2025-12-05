@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router'; // <-- NUEVA IMPORTACIÓN
-import { Question, TriviaService } from '../../../../app/trivia.service';
-import { SupabaseRankingService, GameResult } from '../../../../app/supabase-ranking.service';
+import { Question, TriviaService } from '../../../services/trivia.service';
+import { SupabaseRankingService, GameResult } from '../../../services/supabase-ranking.service';
 
 @Component({
   selector: 'app-preguntados',

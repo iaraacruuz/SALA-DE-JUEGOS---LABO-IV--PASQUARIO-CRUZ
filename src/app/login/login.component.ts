@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { supabase } from './../supabase-client';
+import { supabase } from './../services/supabase-client';
 
 @Component({
  selector: 'app-login',
@@ -18,6 +18,21 @@ export class LoginComponent {
  success = '';
 
  constructor(private router: Router) {}
+
+ // Botones de acceso rápido
+ fillTestUser() {
+  this.email = 'iarazoecruz@hotmail.com';
+  this.password = '123456';
+  this.error = '';
+  this.success = '';
+ }
+
+ fillAdminUser() {
+  this.email = 'marabelcruz@hotmail.com';
+  this.password = '123456';
+  this.error = '';
+  this.success = '';
+ }
 
  async login() {
   this.error = '';
@@ -44,11 +59,17 @@ export class LoginComponent {
 
    if (data.session) {
    
-    
-    // Log del login
-    await supabase.from('log').insert([
-     { usuario: data.user!.email, fecha: new Date().toISOString() }
-    ]);
+    // Log del login en la tabla 'logs'
+    try {
+      await supabase.from('logs').insert([{
+        user_id: data.user!.id,
+        action: 'login',
+        description: `Usuario ${data.user!.email} inició sesión`,
+        metadata: { email: data.user!.email, timestamp: new Date().toISOString() }
+      }]);
+    } catch (logError) {
+      console.error('Error al registrar log:', logError);
+    }
 
     this.success = '¡Login exitoso!';
     setTimeout(() => {

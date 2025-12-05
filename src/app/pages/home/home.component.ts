@@ -1,12 +1,13 @@
 import { Component, computed, inject, signal, OnInit, OnDestroy } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, NavigationEnd } from '@angular/router'; 
-import { CommonModule, NgClass, TitleCasePipe } from '@angular/common'; 
-import { SupabaseRankingService } from '../../../app/supabase-ranking.service';
+import { CommonModule, TitleCasePipe } from '@angular/common'; 
+import { SupabaseRankingService } from '../../services/supabase-ranking.service';
 import { Subscription } from 'rxjs'; 
-import { SupabaseService } from '../../../app/supabase.service'; 
+import { SupabaseService } from '../../services/supabase.service'; 
 import { User, AuthChangeEvent } from '@supabase/supabase-js';
+import { ConfirmationModalComponent } from '../../shared/confirmation-modal/confirmation-modal.component';
 
-const ADMIN_USER_ID = '8057753a-4902-4502-b85e-bde30fa58626';
+const ADMIN_EMAIL = 'marabelcruz@hotmail.com';
 
 interface NavItem {
   label: string;
@@ -25,7 +26,7 @@ interface GameCard {
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive, NgClass, TitleCasePipe], 
+  imports: [CommonModule, RouterLink, RouterLinkActive, TitleCasePipe, ConfirmationModalComponent], 
   templateUrl: './home.component.html', 
   styleUrls: ['./home.component.css'] 
 })
@@ -40,6 +41,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   userEmail = this.rankingService.currentUserEmail;
   userId = this.rankingService.currentUserId;
   isAdmin = false;
+  showLogoutModal = false;
 
   navItems: NavItem[] = [
     { label: 'Inicio', path: '/home', icon: '🏠' },
@@ -56,11 +58,11 @@ export class HomeComponent implements OnInit, OnDestroy {
   };
 
   gameCards: GameCard[] = [
-    { title: 'Ahorcado', description: 'Adivina la palabra oculta antes de que se agote tu suerte.', path: '/juegos/ahorcado', icon: '😵' },
-    { title: 'Preguntados', description: 'Demuestra tu conocimiento con preguntas de cultura general.', path: '/juegos/preguntados', icon: '🧠' },
+    { title: 'Ahorcado', description: 'Adivina la palabra oculta antes de que se agote tu suerte.', path: '/juegos/ahorcado', icon: '🎯' },
+    { title: 'Preguntados', description: 'Demuestra tu conocimiento con preguntas de cultura general.', path: '/juegos/preguntados', icon: '🌎' },
     { title: 'Mayor o Menor', description: 'Predice si la siguiente carta será mayor o menor.', path: '/juegos/mayor-menor', icon: '🃏' },
-    { title: 'Calculadora Rápida', description: 'Resuelve operaciones sencillas contra el reloj.', path: '/juegos/calculadora-rapida', icon: '⏱️' },
-    { title: 'Encuesta', description: 'Comparte tu opinión sobre nuestros juegos y servicios.', path: '/juegos/encuesta', icon: '📋' },
+    { title: 'Calculadora Rápida', description: 'Resuelve operaciones sencillas contra el reloj.', path: '/juegos/calculadora-rapida', icon: '🧮' },
+    { title: 'Encuesta', description: 'Comparte tu opinión sobre nuestros juegos y servicios.', path: '/juegos/encuesta', icon: '📊' },
   ];
   
   ngOnInit(): void {
@@ -86,7 +88,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   checkAdminStatus(user: User | null) {
-    const newIsAdmin = user?.id === ADMIN_USER_ID;
+    const newIsAdmin = user?.email === ADMIN_EMAIL;
     
     if (newIsAdmin !== this.isAdmin) {
       this.isAdmin = newIsAdmin;
@@ -111,6 +113,24 @@ export class HomeComponent implements OnInit, OnDestroy {
     
     const parts = email.split('@');
     return parts[0]; 
+  }
+
+  requestLogout(): void {
+    this.showLogoutModal = true;
+  }
+
+  async confirmLogout(): Promise<void> {
+    this.showLogoutModal = false;
+    try {
+      await this.rankingService.logout(); 
+      this.router.navigate(['/login']); 
+    } catch (error) {
+      console.error('Error al cerrar sesión:', error);
+    }
+  }
+
+  cancelLogout(): void {
+    this.showLogoutModal = false;
   }
 
   async logout(): Promise<void> {

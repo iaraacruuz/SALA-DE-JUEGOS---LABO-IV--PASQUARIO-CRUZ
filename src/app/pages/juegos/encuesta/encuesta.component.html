@@ -2,6 +2,17 @@
     <h1 class="survey-title">Encuesta de Satisfacción y Feedback</h1>
     <p class="survey-subtitle">Tu opinión es muy importante para mejorar la plataforma de juegos.</p>
 
+    <!-- Modal de Confirmación -->
+    <app-confirmation-modal
+      [isVisible]="showExitModal"
+      [title]="'¿Salir de la encuesta?'"
+      [message]="'Se perderán los datos del formulario. ¿Estás seguro que querés volver al inicio?'"
+      [confirmText]="'Sí, salir'"
+      [cancelText]="'Cancelar'"
+      (confirm)="confirmExit()"
+      (cancel)="cancelExit()">
+    </app-confirmation-modal>
+
     <form [formGroup]="surveyForm" (ngSubmit)="onSubmit()" class="survey-form">
         
         <div class="form-section">
@@ -10,6 +21,7 @@
             <div class="form-group">
                 <label for="nombre_apellido">Nombre y Apellido *</label>
                 <input id="nombre_apellido" type="text" formControlName="nombre_apellido" 
+                        maxlength="100"
                         [class.is-invalid]="f['nombre_apellido'].invalid && f['nombre_apellido'].touched">
                 <div *ngIf="f['nombre_apellido'].invalid && f['nombre_apellido'].touched" class="error-message">
                     El nombre y apellido son obligatorios.
@@ -23,12 +35,20 @@
                 <div *ngIf="f['edad'].invalid && f['edad'].touched" class="error-message">
                     <span *ngIf="f['edad'].errors?.['required']">La edad es obligatoria.</span>
                     <span *ngIf="f['edad'].errors?.['min']">Debes ser mayor de 18 años para completar la encuesta.</span>
+                    <span *ngIf="f['edad'].errors?.['max']">La edad máxima permitida es 99 años.</span>
                 </div>
             </div>
 
             <div class="form-group">
-                <label for="telefono">Teléfono (Opcional)</label>
-                <input id="telefono" type="text" formControlName="telefono">
+                <label for="telefono">Teléfono *</label>
+                <input id="telefono" type="text" formControlName="telefono" 
+                        placeholder="Ej: 1234567890"
+                        maxlength="10"
+                        [class.is-invalid]="f['telefono'].invalid && f['telefono'].touched">
+                <div *ngIf="f['telefono'].invalid && f['telefono'].touched" class="error-message">
+                    <span *ngIf="f['telefono'].errors?.['required']">El teléfono es obligatorio.</span>
+                    <span *ngIf="f['telefono'].errors?.['pattern']">El teléfono debe contener solo números (máximo 10 dígitos).</span>
+                </div>
             </div>
         </div>
 
@@ -67,16 +87,95 @@
                 </div>
             </div>
 
+            <!-- NUEVO: Pregunta con Radio Buttons -->
+            <div class="form-group">
+                <label>¿Recomendarías esta plataforma a un amigo? *</label>
+                <div class="radio-group">
+                    <label class="radio-label">
+                        <input type="radio" formControlName="recomendaria" value="si">
+                        <span>Sí, definitivamente</span>
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" formControlName="recomendaria" value="quizas">
+                        <span>Quizás</span>
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" formControlName="recomendaria" value="no">
+                        <span>No</span>
+                    </label>
+                </div>
+                <div *ngIf="f['recomendaria'].invalid && f['recomendaria'].touched" class="error-message">
+                    Debes seleccionar una opción.
+                </div>
+            </div>
+
+            <!-- NUEVO: Pregunta con Checkboxes -->
+            <div class="form-group">
+                <label>¿Qué características te gustaría ver en futuros juegos? (Puedes seleccionar varias) *</label>
+                <div class="checkbox-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" formControlName="multijugador">
+                        <span>Modo multijugador</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" formControlName="niveles_dificultad">
+                        <span>Niveles de dificultad</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" formControlName="ranking_global">
+                        <span>Ranking global</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" formControlName="logros">
+                        <span>Logros y medallas</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" formControlName="mas_juegos">
+                        <span>Más variedad de juegos</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- NUEVO: Pregunta de satisfacción con radio buttons -->
+            <div class="form-group">
+                <label>¿Qué tan satisfecho estás con la experiencia general? *</label>
+                <div class="radio-group">
+                    <label class="radio-label">
+                        <input type="radio" formControlName="satisfaccion" value="1">
+                        <span>😞 Muy insatisfecho</span>
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" formControlName="satisfaccion" value="2">
+                        <span>🙁 Insatisfecho</span>
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" formControlName="satisfaccion" value="3">
+                        <span>😐 Neutral</span>
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" formControlName="satisfaccion" value="4">
+                        <span>🙂 Satisfecho</span>
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" formControlName="satisfaccion" value="5">
+                        <span>😄 Muy satisfecho</span>
+                    </label>
+                </div>
+                <div *ngIf="f['satisfaccion'].invalid && f['satisfaccion'].touched" class="error-message">
+                    Debes seleccionar una opción.
+                </div>
+            </div>
+
             <div class="form-group">
                 <label for="p3_comentario">Pregunta 3: ¿Tienes algún comentario o sugerencia de mejora?</label>
-                <textarea id="p3_comentario" formControlName="p3_comentario" rows="4"></textarea>
+                <textarea id="p3_comentario" formControlName="p3_comentario" rows="4" maxlength="500"></textarea>
             </div>
         </div>
 
         <div class="form-actions">
-            <a [routerLink]="['/home']" class="btn-volver">
-                Volver a Inicio
-            </a>
+            <button type="button" (click)="goToHome()" class="btn-volver">
+                ← Volver a Inicio
+            </button>
             <button type="submit" [disabled]="isSubmitting || surveyForm.invalid" class="submit-btn">
                 {{ isSubmitting ? 'Enviando Encuesta...' : 'Enviar Encuesta' }}
             </button>

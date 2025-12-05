@@ -2,7 +2,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule, NgClass } from '@angular/common';
 import { RouterLink } from '@angular/router'; 
 // CLAVE: Importamos el servicio que SÍ usas en los otros juegos
-import { SupabaseRankingService, GameResult } from '../../../../app/supabase-ranking.service';
+import { SupabaseRankingService, GameResult } from '../../../services/supabase-ranking.service';
 
 interface Card {
  value: number;
@@ -12,8 +12,6 @@ interface Card {
 
 @Component({
  selector: 'app-mayor-menor',
- standalone: true,
- imports: [CommonModule, NgClass, RouterLink], 
  templateUrl: './mayor-menor.component.html',
  styleUrls: ['./mayor-menor.component.css']
 })

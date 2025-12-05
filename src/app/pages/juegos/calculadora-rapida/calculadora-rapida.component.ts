@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit, signal, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common'; 
 import { Router, RouterLink } from '@angular/router'; 
-import { SupabaseRankingService, GameResult } from '../../../../app/supabase-ranking.service'; 
+import { SupabaseRankingService, GameResult } from '../../../services/supabase-ranking.service'; 
 
 interface Operation {
   label: string;
@@ -11,10 +11,6 @@ interface Operation {
 
 @Component({
   selector: 'app-calculadora-rapida',
-  standalone: true,
-  imports: [CommonModule, RouterLink], 
-  changeDetection: ChangeDetectionStrategy.OnPush,
-
   templateUrl: './calculadora-rapida.component.html', 
   styleUrls: ['./calculadora-rapida.component.css'],
 })
@@ -142,5 +138,20 @@ export class CalculadoraRapidaComponent implements OnInit {
 
   getScoreDescription(score: number): string {
     return score === 1 ? `${score} Mov.` : `${score} Mov.`;
+  }
+
+  showExitModal: boolean = false;
+
+  goToHome(): void {
+    this.showExitModal = true;
+  }
+
+  confirmExit(): void {
+    this.showExitModal = false;
+    this.router.navigate(['/home']);
+  }
+
+  cancelExit(): void {
+    this.showExitModal = false;
   }
 }

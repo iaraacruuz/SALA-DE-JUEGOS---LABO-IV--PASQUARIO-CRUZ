@@ -1,17 +1,11 @@
-/* --- Colores Usados (Basados en la paleta Ionic por defecto) --- */
-/* Primary: #3880ff */
-/* Primary Shade: #3171e0 */
-/* Secondary: #0cd1e8 */
-/* Secondary Shade: #0ac7db */
-/* Tertiary: #5260ff */
+/* --- Colores Verde Manzana --- */
+/* Primary: #58cc71 */
+/* Primary Shade: #45a85a */
+/* Secondary: #96e6a1 */
+/* Light: #d4fc79 */
+/* Dark: #2d5016 */
 /* Danger: #eb445a */
-/* Danger Contrast: #fff0f3 */
-/* Success: #2dd36f */
-/* Success Contrast: #e6faed */
-/* Medium Gray: #92949c */
-/* Light Gray: #d7d8da */
-/* Background: #f4f5f8 */
-/* Text: #000000 */
+/* Background: linear-gradient(135deg, #d4fc79, #96e6a1) */
 
 /* --- CLASES DE UTILIDAD ESTÁNDAR --- */
 .text-center { text-align: center; }
@@ -21,7 +15,7 @@
 
 /* Contenedor principal para la página */
 .login-page-content {
-    background: #f4f5f8; /* Fondo general de la página */
+    background: linear-gradient(135deg, #d4fc79, #96e6a1);
     min-height: 100vh;
     padding: 20px;
     box-sizing: border-box;
@@ -52,7 +46,10 @@
 /* Título */
 .card-header-custom h2 {
   font-weight: 700;
-  color: #3880ff; /* Primary */
+  background: linear-gradient(135deg, #58cc71, #45a85a);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
   margin-top: 0;
   margin-bottom: 15px;
 }
@@ -83,7 +80,7 @@
 
 .input-group input:focus {
     outline: none;
-    border-bottom: 2px solid #3880ff; /* Primary */
+    border-bottom: 2px solid #58cc71;
 }
 
 /* Mensajes de error de validación */
@@ -103,11 +100,11 @@
   padding: 12px 15px;
   margin: 10px 0;
   border: none;
-  border-radius: 8px;
+  border-radius: 50px;
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.2s, opacity 0.2s;
+  transition: all 0.3s ease;
   text-align: center;
 }
 
@@ -118,23 +115,28 @@
 
 /* Botón Primario */
 .btn-primary {
-  background: #3880ff; /* Primary */
+  background: linear-gradient(135deg, #58cc71, #45a85a);
   color: #ffffff;
+  box-shadow: 0 6px 20px rgba(88, 204, 113, 0.4);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #3171e0; /* Primary Shade */
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(88, 204, 113, 0.5);
 }
 
 /* Botón Secundario (Clear) */
 .btn-secondary-clear {
-  background: transparent;
-  color: #92949c; /* Medium Gray */
-  border: 1px solid #d7d8da; /* Light Gray */
+  background: white;
+  color: #45a85a;
+  border: 2px solid #96e6a1;
 }
 
 .btn-secondary-clear:hover:not(:disabled) {
-  background: #f0f0f0;
+  background: #f0fdf4;
+  border-color: #58cc71;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(88, 204, 113, 0.3);
 }
 
 .button-group-standard {

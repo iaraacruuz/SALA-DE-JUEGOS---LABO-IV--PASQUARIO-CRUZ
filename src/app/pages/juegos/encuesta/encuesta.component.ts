@@ -2,12 +2,10 @@ import { Component, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { SupabaseSurveyService } from '../../../../app/supabase-survey.service';
+import { SupabaseSurveyService } from '../../../services/supabase-survey.service';
 
 @Component({
   selector: 'app-encuesta',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
   templateUrl: './encuesta.component.html',
   styleUrls: ['./encuesta.component.css']
 })
@@ -18,15 +16,24 @@ export class EncuestaComponent {
 
   surveyForm: FormGroup;
   isSubmitting = false;
+  showExitModal = false;
 
   constructor() {
     this.surveyForm = this.fb.group({
       nombre_apellido: ['', Validators.required],
-      edad: ['', [Validators.required, Validators.min(18)]],
-      telefono: [''],
+      edad: ['', [Validators.required, Validators.min(18), Validators.max(99)]],
+      telefono: ['', [Validators.required, Validators.pattern(/^[0-9]{1,10}$/)]],
       p1_control: ['', Validators.required],
       p2_gusto: ['', Validators.required],
-      p3_comentario: ['']
+      p3_comentario: [''],
+      // Nuevos campos
+      recomendaria: ['', Validators.required],
+      multijugador: [false],
+      niveles_dificultad: [false],
+      ranking_global: [false],
+      logros: [false],
+      mas_juegos: [false],
+      satisfaccion: ['', Validators.required]
     });
   }
 
@@ -58,5 +65,18 @@ export class EncuestaComponent {
       
       this.isSubmitting = false; 
     }
+  }
+
+  goToHome(): void {
+    this.showExitModal = true;
+  }
+
+  confirmExit(): void {
+    this.showExitModal = false;
+    this.router.navigate(['/home']);
+  }
+
+  cancelExit(): void {
+    this.showExitModal = false;
   }
 }

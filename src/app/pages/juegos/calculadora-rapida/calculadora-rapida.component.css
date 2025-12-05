@@ -1,32 +1,36 @@
-/* Estilos globales del contenedor para replicar el fondo azul/verde */
+/* Estilos globales del contenedor - Verde Manzana */
 :host {
  display: block;
  min-height: 100vh;
  padding: 20px;
- background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 50%, #80deea 100%);
- color: #004d40;
+ background: linear-gradient(135deg, #d4fc79 0%, #96e6a1 100%);
+ color: #2d5016;
  font-family: Arial, sans-serif;
 }
 
-/* Estilo para el botón de navegación añadido */
+/* Estilo para el botón de navegación */
 .btn-back {
-    float: left;
-    color: #00838f;
+    background: linear-gradient(135deg, #58cc71, #45a85a);
+    color: white;
+    border: none;
     text-decoration: none;
-    font-weight: bold;
+    font-weight: 700;
     font-size: 0.9em;
-    padding: 5px 0;
-    margin-top: -15px; /* Ajusta la posición vertical */
+    padding: 10px 20px;
+    margin-top: -15px;
     margin-bottom: 10px;
     display: inline-block;
-    transition: color 0.2s;
+    transition: all 0.3s ease;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(88, 204, 113, 0.3);
 }
 
 .btn-back:hover {
-    color: #006064;
+    background: linear-gradient(135deg, #45a85a, #2d5016);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(88, 204, 113, 0.4);
 }
-
-
 
 .game-container {
  max-width: 600px;
@@ -34,34 +38,38 @@
  padding: 30px;
  background-color: #ffffff;
  border-radius: 15px;
- box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+ box-shadow: 0 10px 30px rgba(88, 204, 113, 0.2);
  text-align: center;
 }
 
 h1 {
- color: #00838f;
+ background: linear-gradient(135deg, #58cc71, #45a85a);
+ -webkit-background-clip: text;
+ -webkit-text-fill-color: transparent;
+ background-clip: text;
  margin-bottom: 20px;
  font-size: 1.8rem;
+ font-weight: 900;
 }
 
 .game-info {
  margin: 20px 0;
  padding: 15px;
- border: 1px solid #b2ebf2;
+ border: 1px solid #96e6a1;
  border-radius: 10px;
- background-color: #e0f7fa;
+ background-color: #f0fdf4;
 }
 
 .current-number {
  font-size: 4rem;
  font-weight: bold;
- color: #00bcd4;
+ color: #58cc71;
  margin: 10px 0;
 }
 
 .message-text {
  font-weight: 600;
- color: #006064;
+ color: #2d5016;
  margin-top: 15px;
 }
 
@@ -74,41 +82,47 @@ h1 {
 
 .operation-btn {
  padding: 10px 15px;
- background-color: #4dd0e1;
+ background: linear-gradient(135deg, #58cc71, #45a85a);
  color: white;
  border: none;
  border-radius: 8px;
  font-size: 1.1rem;
  font-weight: bold;
  cursor: pointer;
- transition: background-color 0.2s, transform 0.1s;
+ transition: all 0.2s;
+ box-shadow: 0 4px 15px rgba(88, 204, 113, 0.3);
 }
 
 .operation-btn:hover:not(:disabled) {
- background-color: #00bcd4;
+ background: linear-gradient(135deg, #45a85a, #2d5016);
  transform: translateY(-2px);
+ box-shadow: 0 6px 20px rgba(88, 204, 113, 0.4);
 }
 
 .operation-btn:disabled {
  background-color: #90a4ae;
  cursor: not-allowed;
+ box-shadow: none;
 }
 
 .new-game-btn {
  padding: 10px 20px;
- background-color: #00838f;
+ background: linear-gradient(135deg, #58cc71, #45a85a);
  color: white;
  border: none;
- border-radius: 8px;
+ border-radius: 50px;
  font-size: 1rem;
- font-weight: 600;
+ font-weight: 700;
  cursor: pointer;
- transition: background-color 0.2s;
+ transition: all 0.3s;
  margin-bottom: 30px;
+ box-shadow: 0 4px 15px rgba(88, 204, 113, 0.3);
 }
 
 .new-game-btn:hover {
- background-color: #006064;
+ background: linear-gradient(135deg, #45a85a, #2d5016);
+ transform: translateY(-2px);
+ box-shadow: 0 6px 20px rgba(88, 204, 113, 0.4);
 }
 
 /* Ranking */
@@ -116,12 +130,16 @@ h1 {
  text-align: left;
  margin-top: 30px;
  padding-top: 20px;
- border-top: 2px solid #b2ebf2;
+ border-top: 2px solid #96e6a1;
 }
 
 .ranking-section h2 {
- color: #00838f;
+ background: linear-gradient(135deg, #58cc71, #45a85a);
+ -webkit-background-clip: text;
+ -webkit-text-fill-color: transparent;
+ background-clip: text;
  font-size: 1.5rem;
+ font-weight: 900;
  margin-bottom: 15px;
 }
 
@@ -134,7 +152,7 @@ h1 {
  display: flex;
  justify-content: space-between;
  padding: 10px;
- border-bottom: 1px dashed #e0f7fa;
+ border-bottom: 1px dashed #96e6a1;
  background-color: #f5f5f5;
  margin-bottom: 5px;
  border-radius: 5px;
@@ -143,18 +161,17 @@ h1 {
 
 .ranking-list li .rank {
  font-weight: bold;
- color: #00bcd4;
+ color: #58cc71;
 }
 
 .ranking-list li.highlight {
-  background-color: #ffcc80; 
+  background-color: #d4fc79; 
   font-weight: bold;
 }
 
 .ranking-list li .moves {
-    
     font-weight: 600;
-    color: #006064;
+    color: #2d5016;
     flex-basis: 30%; 
     text-align: center;
 }
@@ -163,8 +180,13 @@ h1 {
 .ranking-list li .date {
     flex-basis: 25%;
     text-align: right;
-    font-size: 0.85rem;
-    color: #546e7a;
+    font-size: 12px;
+    font-weight: 500;
+    color: #45a85a;
+    background: rgba(88, 204, 113, 0.1);
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: 1px solid rgba(88, 204, 113, 0.3);
 }
 
 .ranking-message {

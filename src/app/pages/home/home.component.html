@@ -1,5 +1,16 @@
 <div class="home-layout">
 
+<!-- Modal de Confirmación para Logout -->
+<app-confirmation-modal
+  [isVisible]="showLogoutModal"
+  [title]="'¿Cerrar sesión?'"
+  [message]="'¿Estás seguro que querés salir de tu cuenta?'"
+  [confirmText]="'Sí, salir'"
+  [cancelText]="'Cancelar'"
+  (confirm)="confirmLogout()"
+  (cancel)="cancelLogout()">
+</app-confirmation-modal>
+
 <nav class="sidebar-nav">
     <div class="user-info sidebar-user-info">
         <span class="email">{{ formatUserDisplay(userEmail()) | titlecase }}</span>
@@ -23,7 +34,7 @@
         </ng-container>
     </div>
     
-    <button (click)="logout()" class="logout-btn btn-logout">
+    <button (click)="requestLogout()" class="logout-btn btn-logout">
         Salir
     </button>
 </nav>

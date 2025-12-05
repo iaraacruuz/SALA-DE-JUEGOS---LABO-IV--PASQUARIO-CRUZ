@@ -14,6 +14,8 @@ export interface Question {
 	options: string[];
 	correctAnswer: string;
 	category: string;
+	imageUrl?: string; // Opcional: URL de la imagen (por ejemplo, banderas)
+	imageType?: 'flag' | 'person' | 'other'; // Tipo de imagen
 }
 
 @Injectable({
@@ -204,24 +206,99 @@ export class TriviaService {
 
 	
 	private getFallbackQuestions(): Question[] {
-		console.warn('Cargando preguntas de respaldo locales.');
+		console.warn('Cargando preguntas de respaldo locales con imágenes.');
 		const questions: Question[] = [
-			{ id: 1, question: "¿Capital de Australia?", options: ["Sídney", "Canberra", "Melbourne", "Perth"], correctAnswer: "Canberra", category: "Geografía" },
-			{ id: 2, question: "¿Quién pintó la Mona Lisa?", options: ["Van Gogh", "Picasso", "Leonardo da Vinci", "Monet"], correctAnswer: "Leonardo da Vinci", category: "Arte" },
-			{ id: 3, question: "¿Símbolo químico del Oro?", options: ["Ag", "Fe", "Au", "O"], correctAnswer: "Au", category: "Ciencia" },
-			{ id: 4, question: "¿Cuál es el planeta más grande del sistema solar?", options: ["Tierra", "Júpiter", "Marte", "Saturno"], correctAnswer: "Júpiter", category: "Astronomía" },
-			{ id: 5, question: "¿Cuál es el idioma más hablado del mundo por número de hablantes nativos?", options: ["Español", "Inglés", "Mandarín", "Hindi"], correctAnswer: "Mandarín", category: "Cultura" },
+			{ 
+				id: 1, 
+				question: "¿De qué país es esta bandera?", 
+				options: ["Argentina", "Uruguay", "Chile", "Paraguay"], 
+				correctAnswer: "Argentina", 
+				category: "Geografía",
+				imageUrl: "https://flagcdn.com/w320/ar.png",
+				imageType: "flag"
+			},
+			{ 
+				id: 2, 
+				question: "¿A qué país pertenece esta bandera?", 
+				options: ["España", "México", "Colombia", "Italia"], 
+				correctAnswer: "España", 
+				category: "Geografía",
+				imageUrl: "https://flagcdn.com/w320/es.png",
+				imageType: "flag"
+			},
+			{ 
+				id: 3, 
+				question: "¿Qué país tiene esta bandera?", 
+				options: ["Francia", "Países Bajos", "Rusia", "Reino Unido"], 
+				correctAnswer: "Francia", 
+				category: "Geografía",
+				imageUrl: "https://flagcdn.com/w320/fr.png",
+				imageType: "flag"
+			},
+			{ 
+				id: 4, 
+				question: "¿De qué país es esta bandera?", 
+				options: ["Alemania", "Bélgica", "Austria", "Suiza"], 
+				correctAnswer: "Alemania", 
+				category: "Geografía",
+				imageUrl: "https://flagcdn.com/w320/de.png",
+				imageType: "flag"
+			},
+			{ 
+				id: 5, 
+				question: "¿A qué país pertenece esta bandera?", 
+				options: ["Brasil", "Portugal", "México", "Colombia"], 
+				correctAnswer: "Brasil", 
+				category: "Geografía",
+				imageUrl: "https://flagcdn.com/w320/br.png",
+				imageType: "flag"
+			},
+			{ 
+				id: 6, 
+				question: "¿Qué país tiene esta bandera?", 
+				options: ["Japón", "China", "Corea del Sur", "Tailandia"], 
+				correctAnswer: "Japón", 
+				category: "Geografía",
+				imageUrl: "https://flagcdn.com/w320/jp.png",
+				imageType: "flag"
+			},
+			{ 
+				id: 7, 
+				question: "¿De qué país es esta bandera?", 
+				options: ["Estados Unidos", "Canadá", "Reino Unido", "Australia"], 
+				correctAnswer: "Estados Unidos", 
+				category: "Geografía",
+				imageUrl: "https://flagcdn.com/w320/us.png",
+				imageType: "flag"
+			},
+			{ 
+				id: 8, 
+				question: "¿A qué país pertenece esta bandera?", 
+				options: ["Italia", "México", "Hungría", "Irlanda"], 
+				correctAnswer: "Italia", 
+				category: "Geografía",
+				imageUrl: "https://flagcdn.com/w320/it.png",
+				imageType: "flag"
+			},
+			{ 
+				id: 9, 
+				question: "¿Qué país tiene esta bandera?", 
+				options: ["México", "Italia", "Irlanda", "Hungría"], 
+				correctAnswer: "México", 
+				category: "Geografía",
+				imageUrl: "https://flagcdn.com/w320/mx.png",
+				imageType: "flag"
+			},
+			{ 
+				id: 10, 
+				question: "¿De qué país es esta bandera?", 
+				options: ["Canadá", "Estados Unidos", "Inglaterra", "Suiza"], 
+				correctAnswer: "Canadá", 
+				category: "Geografía",
+				imageUrl: "https://flagcdn.com/w320/ca.png",
+				imageType: "flag"
+			},
 		];
-		// Asegurar 10 preguntas para no romper el contador
-		while (questions.length < 10) {
-			questions.push({
-				id: questions.length + 1,
-				question: `Pregunta de Relleno #${questions.length + 1}`,
-				options: ["A", "B", "C", "D"],
-				correctAnswer: "A",
-				category: "Relleno"
-			});
-		}
 		return questions.slice(0, 10);
 	}
 }

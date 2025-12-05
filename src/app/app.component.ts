@@ -1,6 +1,6 @@
 import { Component, ChangeDetectorRef } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
-import { supabase } from './supabase-client';
+import { supabase } from './services/supabase-client';
 import { CommonModule } from '@angular/common';
 import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 import { IonicModule } from '@ionic/angular';DOMMatrixReadOnly

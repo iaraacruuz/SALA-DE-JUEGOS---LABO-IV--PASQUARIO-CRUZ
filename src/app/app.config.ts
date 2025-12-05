@@ -6,21 +6,12 @@ import { provideHttpClient } from '@angular/common/http';
 import { routes } from './app.routes'; 
 
 // ** Dependencias de Firebase **
-// Usamos las funciones de provisión directamente en el array de providers.
 import { initializeApp, provideFirebaseApp } from '@angular/fire/app';
 import { getAuth, provideAuth } from '@angular/fire/auth';
 import { getFirestore, provideFirestore } from '@angular/fire/firestore';
 
-// 🚨 Reemplaza con tus credenciales REALES de Firebase
-const firebaseConfig = {
-  apiKey: "TU_API_KEY_DE_FIREBASE",
-  authDomain: "TU_AUTH_DOMAIN",
-  projectId: "TU_PROJECT_ID",
-  storageBucket: "TU_STORAGE_BUCKET",
-  messagingSenderId: "TU_MESSAGING_SENDER_ID",
-  appId: "TU_APP_ID"
-};
-
+// Importar configuración de Firebase
+import { firebaseConfig } from '../firebase.config';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -31,16 +22,14 @@ export const appConfig: ApplicationConfig = {
     // Router (Necesario para que el Router y el AuthGuard funcionen)
     provideRouter(routes), 
     
-    // --- Configuración de Firebase (CORREGIDA) ---
-    // NO usamos importProvidersFrom. Usamos las funciones directamente.
-    
+    // --- Configuración de Firebase ---
     // 1. Inicialización de la App principal de Firebase
     provideFirebaseApp(() => initializeApp(firebaseConfig)),
     
-    // 2. Provisión de Auth (Requerido por tu AuthService)
+    // 2. Provisión de Auth
     provideAuth(() => getAuth()),
     
-    // 3. Provisión de Firestore (Requerido por tu AuthService)
+    // 3. Provisión de Firestore
     provideFirestore(() => getFirestore()),
   ]
 };

@@ -10,15 +10,13 @@ import { CalculadoraRapidaComponent } from './calculadora-rapida/calculadora-rap
 import { EncuestaComponent } from './encuesta/encuesta.component'; // CORRECCIÓN 2a: Importar el componente
 
 const routes: Routes = [
-  { path: 'ahorcado', component: AhorcadoComponent },
-  { path: 'preguntados', component: PreguntadosComponent },
-  { path: 'mayor-menor', component: MayorMenorComponent },
-  { path: 'calculadora-rapida', component: CalculadoraRapidaComponent },
-  { path: 'encuesta', component: EncuestaComponent }, // CORRECCIÓN 2b: Mapear la ruta
-  { path: '', component: HomeComponent } 
-];
-
-@NgModule({
+  { path: '', component: HomeComponent },
+  { path: 'ahorcado', component: AhorcadoComponent },
+  { path: 'preguntados', component: PreguntadosComponent },
+  { path: 'mayor-menor', component: MayorMenorComponent },
+  { path: 'calculadora-rapida', component: CalculadoraRapidaComponent },
+  { path: 'encuesta', component: EncuestaComponent }
+];@NgModule({
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule],
 })

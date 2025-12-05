@@ -4,13 +4,13 @@ import { LoginComponent } from './login/login.component';
 import { HomeComponent } from './pages/home/home.component';
 import { RegisterComponent } from './pages/register/register.component';
 import { QuienSoyComponent } from './pages/quien-soy/quien-soy.component';
-import { AuthGuard } from './auth.guard'; // Guardian para rutas protegidas
+import { AuthGuard } from './services/auth.guard'; // Guardian para rutas protegidas
 
 
-import { adminGuard } from './admin.guard'; 
+import { adminGuard } from './services/admin.guard'; 
 
 export const routes: Routes = [
-  { path: '', redirectTo: 'login', pathMatch: 'full' }, 
+  { path: '', redirectTo: 'home', pathMatch: 'full' }, 
   
   // Rutas de autenticación 
   { path: 'login', component: LoginComponent },

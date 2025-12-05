@@ -1,6 +1,7 @@
 import { Injectable, signal } from '@angular/core';
-import { createClient, SupabaseClient, User } from '@supabase/supabase-js';
-import { BehaviorSubject, Observable } from 'rxjs'; 
+import { SupabaseClient, User } from '@supabase/supabase-js';
+import { BehaviorSubject, Observable } from 'rxjs';
+import { supabase } from './supabase-client';
 
 export interface GameResult {
   id: string; 
@@ -15,11 +16,8 @@ export interface GameResult {
   providedIn: 'root'
 })
 export class SupabaseRankingService {
-  private supabase: SupabaseClient;
-
-  private readonly SUPABASE_URL = "https://tgwpfdlzresbkhpxcpcd.supabase.co"; 
-  private readonly SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRnd3BmZGx6cmVzYmtocHhjcGNkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTcxMTUxOTgsImV4cCI6MjA3MjY5MTE5OH0.RIr393Qn6kDM2NDkOaCyf1c68b_81aX4zYc4b1t8HfQ"; 
-  private readonly TABLE_NAME = 'scores'; 
+  private supabase: SupabaseClient = supabase;
+  private readonly TABLE_NAME = 'game_rankings'; 
   
   public isLoading = signal(false);
 
@@ -44,9 +42,6 @@ export class SupabaseRankingService {
   }
 
   constructor() {
-    console.log('Inicializando cliente Supabase...');
-    this.supabase = createClient(this.SUPABASE_URL, this.SUPABASE_ANON_KEY);
-    
     this.supabase.auth.onAuthStateChange((event, session) => {
       const user: User | null = session?.user ?? null;
       
@@ -59,18 +54,15 @@ export class SupabaseRankingService {
         this._currentUserId.set(this.currentAnonId());
         this._currentUserEmail.set(this.ANON_EMAIL); 
       }
-      console.log(`[AUTH] User ID set to: ${this._currentUserId()}`);
-      console.log(`[AUTH] User Email set to: ${this._currentUserEmail()}`);
     });
   }
 
+  // Cierra la sesión del usuario
   async logout(): Promise<void> {
-    console.log('[AUTH] Intentando cerrar sesión...');
     try {
       await this.supabase.auth.signOut();
-      console.log('[AUTH] Sesión cerrada con éxito.');
     } catch (error) {
-      console.error('[AUTH] Error al cerrar sesión:', error);
+      console.error('Error al cerrar sesión:', error);
       throw error;
     }
   }
@@ -144,6 +136,49 @@ export class SupabaseRankingService {
     console.log('[DEBUG] Intentando guardar resultado con ID:', dataToSave.user_id, 'Email:', dataToSave.user_email);
 
     try {
+      // Primero buscar si el usuario ya tiene un puntaje en este juego
+      const { data: existingRecords, error: fetchError } = await this.supabase
+        .from(this.TABLE_NAME)
+        .select('id, score')
+        .eq('user_id', currentId)
+        .eq('game', result.game)
+        .order('score', { ascending: false })
+        .limit(1);
+
+      if (fetchError) {
+        console.error('--- ERROR AL BUSCAR REGISTRO EXISTENTE ---', fetchError);
+      }
+
+      // Si ya existe un registro y el nuevo puntaje es mejor, actualizarlo
+      if (existingRecords && existingRecords.length > 0) {
+        const existingRecord = existingRecords[0];
+        
+        // Solo actualizar si el nuevo puntaje es mejor (mayor)
+        if (dataToSave.score > existingRecord.score) {
+          const { data, error } = await this.supabase
+            .from(this.TABLE_NAME)
+            .update({ 
+              score: dataToSave.score,
+              created_at: new Date().toISOString()
+            })
+            .eq('id', existingRecord.id)
+            .select()
+            .single();
+          
+          if (error) {
+            console.error('--- ERROR AL ACTUALIZAR RESULTADO ---', error);
+            throw error;
+          }
+          
+          console.log('Puntaje actualizado exitosamente (mejorado):', data);
+          return data as GameResult;
+        } else {
+          console.log('Puntaje no mejorado, manteniendo el registro existente');
+          return existingRecords[0] as GameResult;
+        }
+      }
+
+      // Si no existe registro previo, insertar uno nuevo
       const { data, error } = await this.supabase
         .from(this.TABLE_NAME)
         .insert([dataToSave]) 
@@ -161,7 +196,7 @@ export class SupabaseRankingService {
     } catch (error) {
       console.error('Error CATCH final al guardar el resultado:', error);
       return null;
-    } finally {
+    } finally { 
       this.isLoading.set(false);
     }
   }

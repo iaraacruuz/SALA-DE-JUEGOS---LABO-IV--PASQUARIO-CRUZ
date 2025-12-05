@@ -1,52 +1,63 @@
 <div class="game-container">
-  <h1>Calculadora Objetivo</h1>
-  
-    <a routerLink="/home" class="btn-back">
-        Volver a Home
-    </a>
+ <h1>Calculadora Objetivo</h1>
+ 
+    <button (click)="goToHome()" class="btn-back">
+        ← Volver a Home
+    </button>
 
-    <p class="user-status">ID de Usuario: <strong>{{ userIdDisplay }}</strong></p>
+  <!-- Modal de Confirmación -->
+  <app-confirmation-modal
+    [isVisible]="showExitModal"
+    [title]="'¿Salir del juego?'"
+    [message]="'Se perderá el progreso actual. ¿Estás seguro que querés volver al inicio?'"
+    [confirmText]="'Sí, salir'"
+    [cancelText]="'Cancelar'"
+    (confirm)="confirmExit()"
+    (cancel)="cancelExit()">
+  </app-confirmation-modal>
 
-  <div class="game-info">
-    <p>Objetivo: <strong>{{ targetNumber() }}</strong></p>
-    <p>Movimientos: <strong>{{ moves() }}</strong></p>
-    <div class="current-number">{{ currentNumber() }}</div>
-    <p class="message-text">{{ message() }}</p>
-  </div>
+  <p class="user-status">ID de Usuario: <strong>{{ userIdDisplay }}</strong></p>
 
-  <div class="operations-grid">
-    <button 
-      *ngFor="let op of operations" 
-      (click)="applyOperation(op)" 
-      [disabled]="isGameOver() || !op.isValid(currentNumber())"
-      class="operation-btn"
-      [class.disabled]="isGameOver() || !op.isValid(currentNumber())"
-    >
-      {{ op.label }}
-    </button>
-  </div>
+ <div class="game-info">
+  <p>Objetivo: <strong>{{ targetNumber() }}</strong></p>
+  <p>Movimientos: <strong>{{ moves() }}</strong></p>
+  <div class="current-number">{{ currentNumber() }}</div>
+  <p class="message-text">{{ message() }}</p>
+ </div>
 
-  <button class="new-game-btn" (click)="startNewGame(); cargarRankingEspecifico()">Nuevo Juego</button>
+ <div class="operations-grid">
+  <button 
+   *ngFor="let op of operations" 
+   (click)="applyOperation(op)" 
+   [disabled]="isGameOver() || !op.isValid(currentNumber())"
+   class="operation-btn"
+   [class.disabled]="isGameOver() || !op.isValid(currentNumber())"
+  >
+   {{ op.label }}
+  </button>
+ </div>
 
-  <hr>
+ <button class="new-game-btn" (click)="startNewGame(); cargarRankingEspecifico()">Nuevo Juego</button>
 
-  <div class="ranking-section">
-    <h2>Ranking - Top 3 (Menos Movimientos)</h2>
-    
-    <div *ngIf="isLoadingRanking()" class="ranking-message">Cargando datos del ranking...</div>
-    <div *ngIf="!isLoadingRanking() && ranking().length === 0" class="ranking-message">
-      ¡Sé el primero en completar un desafío!
-    </div>
+ <hr>
 
-    <ol class="ranking-list" *ngIf="!isLoadingRanking() && ranking().length > 0">
-      <li *ngFor="let entry of ranking(); let i = index" 
-        [class.highlight]="entry.user_id === rankingService.currentUserId()"
-      >
-        <span class="rank">#{{ i + 1 }}</span>
-        <span class="moves">{{ getScoreDescription(entry.score) }}</span> 
-                <span class="target">Por: {{ entry.user_email.split('@')[0] | slice:0:8 }}...</span> 
-                <span class="date">{{ formatRankingDate(entry.created_at) }}</span> 
-      </li>
-    </ol>
-  </div>
+ <div class="ranking-section">
+  <h2>Ranking - Top 3 (Menos Movimientos)</h2>
+  
+  <div *ngIf="isLoadingRanking()" class="ranking-message">Cargando datos del ranking...</div>
+  <div *ngIf="!isLoadingRanking() && ranking().length === 0" class="ranking-message">
+   ¡Sé el primero en completar un desafío!
+  </div>
+
+  <ol class="ranking-list" *ngIf="!isLoadingRanking() && ranking().length > 0">
+   <li *ngFor="let entry of ranking(); let i = index" 
+    [class.highlight]="entry.user_id === rankingService.currentUserId()"
+   >
+    <span class="rank">#{{ i + 1 }}</span>
+    <span class="moves">{{ getScoreDescription(entry.score) }}</span> 
+        <span class="target">Por: {{ entry.user_email.split('@')[0] | slice:0:8 }}...</span> 
+        <span class="date">{{ formatRankingDate(entry.created_at) }}</span> 
+   </li>
+  </ol>
+ </div>
 </div>

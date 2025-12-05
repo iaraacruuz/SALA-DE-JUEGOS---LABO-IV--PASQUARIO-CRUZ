@@ -35,6 +35,7 @@
             [(ngModel)]="newMessage" 
             (keyup.enter)="sendMessage()"
             placeholder="Escribe tu mensaje..."
+            maxlength="50"
             [disabled]="isLoading()"
             class="input-field"
         >

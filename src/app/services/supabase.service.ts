@@ -1,6 +1,7 @@
 import { inject, Injectable, signal, computed } from '@angular/core';
-import { createClient, SupabaseClient, User, AuthChangeEvent } from '@supabase/supabase-js';
+import { SupabaseClient, User, AuthChangeEvent } from '@supabase/supabase-js';
 import { Observable, BehaviorSubject } from 'rxjs';
+import { supabase } from './supabase-client';
 
 
 export interface Profile {
@@ -25,12 +26,7 @@ const RANKING_TABLE = 'game_rankings';
 })
 export class SupabaseService {
   
-  // *** REEMPLAZA ESTOS VALORES CON TUS CREDENCIALES REALES ***
-  private readonly supabaseUrl = 'https://tgwpfdlzresbkhpxcpcd.supabase.co'; 
-  private readonly supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRnd3BmZGx6cmVzYmtocHhjcGNkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTcxMTUxOTgsImV4cCI6MjA3MjY5MTE5OH0.RIr393Qn6kDM2NDkOaCyf1c68b_81aX4zYc4b1t8HfQ'; 
-  // *********************************************************
-
-  public supabaseClient: SupabaseClient;
+  public supabaseClient: SupabaseClient = supabase;
 
   // --- 2. SIGNALS DE ESTADO Y USUARIO ---
   public currentUser = signal<User | null>(null);
@@ -55,8 +51,6 @@ export class SupabaseService {
 
   // --- 4. CONSTRUCTOR Y LISTENER DE AUTH ---
   constructor() {
-    this.supabaseClient = createClient(this.supabaseUrl, this.supabaseKey);
-
     // Monitorear el estado de autenticación
     this.supabaseClient.auth.onAuthStateChange(
       (event: AuthChangeEvent, session: any) => {
@@ -139,9 +133,7 @@ export class SupabaseService {
     }
   }
 
-  /**
-   * Obtiene el ranking de un juego específico.
-   */
+
   async fetchRankingByGame(gameId: string, limit: number = 10): Promise<GameResult[] | null> {
     try {
       const { data, error } = await this.supabaseClient
